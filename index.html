@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b0e14">
+  <meta name="theme-color" content="#06080d">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Feed Reader</title>
@@ -11,324 +11,602 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <style>
     :root {
-      --bg: #0b0e14;
-      --surface: #131822;
-      --surface-2: #1a2130;
-      --border: #252f41;
-      --text: #e6edf3;
-      --muted: #8b98ad;
-      --accent: #58a6ff;
-      --ok: #3fb950;
-      --warn: #d29922;
-      --red: #f85149;
-      --purple: #bc8cff;
-      --nav-h: 64px;
+      --bg: #06080d;
+      --surface: #0e131d;
+      --surface-2: #151c2b;
+      --surface-3: #1c2638;
+      --line: rgba(255,255,255,.085);
+      --line-strong: rgba(255,255,255,.16);
+      --text: #f0f4fa;
+      --muted: #8a97ad;
+      --accent: #4ea1ff;
+      --teal: #2dd4bf;
+      --ok: #34d399;
+      --warn: #f59e0b;
+      --red: #ff5d5d;
+      --violet: #a78bfa;
+      --tab-glow: rgba(78,161,255,.14);
+      --nav-h: 66px;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
     }
+    body[data-tab="science"] { --tab-glow: rgba(45,212,191,.13); --accent: #2dd4bf; }
+    body[data-tab="universities_exit"] { --tab-glow: rgba(167,139,250,.13); --accent: #a78bfa; }
+    body[data-tab="weekly"] { --tab-glow: rgba(245,158,11,.12); --accent: #f59e0b; }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
+      background:
+        radial-gradient(620px 380px at 14% -4%, var(--tab-glow), transparent 65%),
+        radial-gradient(480px 320px at 92% 10%, rgba(255,255,255,.035), transparent 60%),
+        var(--bg);
+      background-attachment: fixed;
       color: var(--text);
-      line-height: 1.55;
-      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 74px);
+      line-height: 1.5;
+      overflow-x: hidden;
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 20px);
+      transition: background-color .35s ease;
     }
+
+    /* === TOPBAR === */
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(11, 14, 20, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(6,8,13,.82);
+      backdrop-filter: blur(16px) saturate(1.3);
+      -webkit-backdrop-filter: blur(16px) saturate(1.3);
+      border-bottom: 1px solid var(--line);
       padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
     }
     .topbar-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      max-width: 780px;
-      margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; max-width: 820px; margin: 0 auto;
     }
-    .brand { font-size: 16px; font-weight: 700; letter-spacing: 0.2px; }
-    .meta { font-size: 11px; color: var(--muted); }
-    .actions { display: flex; align-items: center; gap: 6px; }
+    .brand { font-size: 17px; font-weight: 800; letter-spacing: -.02em; }
+    .meta { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 175px; }
+    .actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     select.date-sel {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 12px;
-      max-width: 132px;
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--line-strong); border-radius: 9px;
+      padding: 6px 8px; font-size: 12px; font-weight: 600; max-width: 116px;
     }
     .icon-btn {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      width: 34px;
-      height: 34px;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--line-strong); border-radius: 9px;
+      width: 34px; height: 34px; display: grid; place-items: center;
+      cursor: pointer; transition: transform .15s var(--spring), background .2s;
     }
-    .icon-btn:active { background: var(--surface-2); }
-    .icon-btn svg { width: 17px; height: 17px; }
+    .icon-btn:active { transform: scale(.92); background: var(--surface-3); }
+    .icon-btn svg { width: 16px; height: 16px; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .icon-btn.spinning svg { animation: spin 0.8s linear infinite; }
-    main { max-width: 780px; margin: 0 auto; padding: 14px; }
-    .card {
+    .icon-btn.spinning svg { animation: spin .75s linear infinite; }
+
+    main { max-width: 820px; margin: 0 auto; padding: 12px 14px 28px; }
+    .hidden { display: none !important; }
+
+    /* === TOOLBAR (SLIDES | LIST & FILTERS) === */
+    .subbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 12px;
+    }
+    .intro-line { font-size: 12.5px; color: var(--muted); flex: 1; min-width: 0; line-height: 1.35; }
+    .seg {
+      display: inline-flex; padding: 3px; border-radius: 10px;
+      background: var(--surface); border: 1px solid var(--line); flex-shrink: 0;
+    }
+    .seg button {
+      border: 0; background: transparent; color: var(--muted);
+      font-size: 11.5px; font-weight: 700; padding: 5px 10px;
+      border-radius: 7px; cursor: pointer; transition: all .2s var(--spring);
+    }
+    .seg button.active { background: var(--surface-3); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+
+    /* === KEYNOTE DECK === */
+    .deck-progress {
+      display: flex; gap: 5px; margin-bottom: 10px;
+    }
+    .deck-bar {
+      flex: 1; height: 3px; border-radius: 99px;
+      background: rgba(255,255,255,.12); overflow: hidden;
+      cursor: pointer; border: 0; padding: 0;
+    }
+    .deck-bar span {
+      display: block; height: 100%; width: 0%;
+      background: var(--accent); border-radius: 99px;
+      transition: width .35s var(--spring);
+    }
+    .deck-bar.done span, .deck-bar.active span { width: 100%; }
+    .deck-bar.done span { opacity: .45; }
+
+    .deck-wrap { position: relative; }
+    .deck {
+      display: flex; gap: 12px;
+      overflow-x: auto; scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none; -ms-overflow-style: none;
+      padding: 2px 0 8px;
+    }
+    .deck::-webkit-scrollbar { display: none; }
+
+    .slide {
+      flex: 0 0 100%; scroll-snap-align: center;
+      position: relative; overflow: hidden;
+      min-height: clamp(430px, 66dvh, 570px);
+      border-radius: 22px;
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 15px 16px;
-      margin-bottom: 12px;
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 18px 46px rgba(0,0,0,.5);
+      display: flex; flex-direction: column; justify-content: flex-end;
+      cursor: pointer;
+      transition: transform .22s var(--spring);
     }
-    .status-banner {
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      margin-bottom: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
+    .slide:active { transform: scale(.985); }
+    .slide.has-clash { border-color: rgba(255,93,93,.48); }
+
+    .slide-bg {
+      position: absolute; inset: 0; overflow: hidden;
     }
-    .status-banner.err { border-color: rgba(248,81,73,.45); color: #ffb3ae; background: rgba(248,81,73,.08); }
-    .status-banner.ok { border-color: rgba(63,185,80,.4); color: #9ce6a7; background: rgba(63,185,80,.08); }
-    .md h3 {
-      font-size: 15px;
-      margin: 16px 0 8px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid var(--border);
-      color: var(--accent);
+    .slide-bg img {
+      width: 100%; height: 100%; object-fit: cover; object-position: center 30%;
+      transform: scale(1.07);
+      transition: transform 1.1s var(--spring), filter .5s ease;
+      filter: brightness(.72) contrast(1.06) saturate(1.08);
     }
-    .md h3:first-child { margin-top: 2px; }
-    .md p { margin: 8px 0; font-size: 14.5px; color: #dbe3ec; }
-    .md p.item-head {
-      margin-top: 16px;
-      font-weight: 700;
-      font-size: 15px;
-      color: var(--text);
+    .slide.is-active .slide-bg img { transform: scale(1.0); }
+
+    .cover-art {
+      width: 100%; height: 100%; position: relative;
+      display: flex; align-items: flex-start; justify-content: flex-end;
+      padding: 22px;
+      background:
+        radial-gradient(circle at 82% 20%, var(--cover-a, rgba(78,161,255,.35)), transparent 54%),
+        radial-gradient(circle at 15% 40%, var(--cover-b, rgba(45,212,191,.18)), transparent 50%),
+        linear-gradient(150deg, #131b2b 0%, #090d14 100%);
     }
-    .md .num { color: var(--accent); margin-right: 4px; }
-    .md ul { margin: 8px 0; padding-left: 18px; }
-    .md li { margin: 7px 0; font-size: 14px; color: #dbe3ec; }
-    .md a { color: var(--accent); text-decoration: none; word-break: break-word; }
-    .md code {
-      background: var(--surface-2);
-      padding: 1px 5px;
-      border-radius: 5px;
-      font-size: 12.5px;
+    .cover-art::before {
+      content: ""; position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,.7), transparent 78%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.7), transparent 78%);
     }
-    .md hr { border: 0; border-top: 1px solid var(--border); margin: 14px 0; }
+    .cover-num {
+      font-size: 96px; font-weight: 900; letter-spacing: -.05em;
+      color: rgba(255,255,255,.08); line-height: .85; user-select: none;
+    }
+
+    .slide-scrim {
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        rgba(6,8,13,.22) 0%,
+        rgba(6,8,13,.38) 38%,
+        rgba(6,8,13,.91) 70%,
+        rgba(6,8,13,.98) 100%
+      );
+    }
+
+    .slide-top {
+      position: absolute; top: 14px; left: 14px; right: 14px; z-index: 3;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .slide-content {
+      position: relative; z-index: 3;
+      padding: 18px 18px 16px;
+    }
+    .slide-anim {
+      opacity: 0; transform: translateY(14px);
+      transition: opacity .38s var(--spring), transform .42s var(--spring);
+    }
+    .slide.is-active .slide-anim { opacity: 1; transform: translateY(0); }
+    .slide.is-active .slide-anim:nth-child(2) { transition-delay: 55ms; }
+    .slide.is-active .slide-anim:nth-child(3) { transition-delay: 110ms; }
+    .slide.is-active .slide-anim:nth-child(4) { transition-delay: 165ms; }
+    .slide.is-active .slide-anim:nth-child(5) { transition-delay: 215ms; }
+
+    .slide-title {
+      margin: 8px 0 8px;
+      font-size: clamp(22px, 5.6vw, 29px);
+      font-weight: 850; line-height: 1.13; letter-spacing: -.025em;
+      text-wrap: balance;
+    }
+    .slide-tldr {
+      margin: 0 0 12px; font-size: 14.5px; color: #dbe5f3; line-height: 1.45;
+    }
+    .clash-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 10px; border-radius: 10px; margin-bottom: 12px;
+      background: rgba(255,93,93,.16);
+      border: 1px solid rgba(255,93,93,.52);
+      color: #ffb8b8; font-size: 12px; font-weight: 700;
+      backdrop-filter: blur(8px);
+    }
+    .clash-pill::before {
+      content: ""; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--red); box-shadow: 0 0 10px var(--red);
+    }
+    .slide-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,.1);
+      font-size: 12px; color: var(--muted);
+    }
+    .open-cta {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 7px 13px; border-radius: 99px;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.22);
+      color: var(--text); font-weight: 700; font-size: 12.5px;
+      backdrop-filter: blur(8px);
+    }
+
+    .deck-nav-btn {
+      display: none; position: absolute; top: 44%; z-index: 6;
+      width: 38px; height: 38px; border-radius: 50%;
+      background: rgba(10,14,22,.78); border: 1px solid var(--line-strong);
+      color: var(--text); cursor: pointer; place-items: center;
+      backdrop-filter: blur(8px);
+    }
+    @media (min-width: 680px) {
+      .deck-nav-btn { display: grid; }
+      .deck-prev { left: -16px; }
+      .deck-next { right: -16px; }
+    }
+    .deck-hint {
+      text-align: center; font-size: 11.5px; color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* === BADGES & DOTS === */
     .badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.25px;
-      padding: 2px 7px;
-      border-radius: 6px;
-      margin-right: 4px;
-      vertical-align: 1px;
-      border: 1px solid transparent;
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 10.5px; font-weight: 800; letter-spacing: .04em;
+      padding: 4px 8px; border-radius: 7px;
+      border: 1px solid transparent; text-transform: uppercase;
+      backdrop-filter: blur(8px);
     }
-    .b-ok { background: rgba(63,185,80,.14); color: #7ee787; border-color: rgba(63,185,80,.35); }
-    .b-blue { background: rgba(88,166,255,.14); color: #79c0ff; border-color: rgba(88,166,255,.35); }
-    .b-purple { background: rgba(188,140,255,.14); color: #d2a8ff; border-color: rgba(188,140,255,.35); }
-    .b-red { background: rgba(248,81,73,.14); color: #ffa198; border-color: rgba(248,81,73,.35); }
-    .b-warn { background: rgba(210,153,34,.14); color: #e3b341; border-color: rgba(210,153,34,.35); }
-    .b-muted { background: rgba(139,152,173,.14); color: #a8b3c2; border-color: rgba(139,152,173,.3); }
-    .pages-grid { display: grid; gap: 8px; }
-    .page-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 11px;
+    .b-blue { background: rgba(78,161,255,.18); color: #9bcaff; border-color: rgba(78,161,255,.4); }
+    .b-teal { background: rgba(45,212,191,.16); color: #7ff3e3; border-color: rgba(45,212,191,.38); }
+    .b-ok { background: rgba(52,211,153,.16); color: #84f3c5; border-color: rgba(52,211,153,.4); }
+    .b-warn { background: rgba(245,158,11,.16); color: #fcd279; border-color: rgba(245,158,11,.42); }
+    .b-red { background: rgba(255,93,93,.18); color: #ffadad; border-color: rgba(255,93,93,.48); }
+    .b-violet { background: rgba(167,139,250,.18); color: #cbb6ff; border-color: rgba(167,139,250,.42); }
+    .b-muted { background: rgba(138,151,173,.16); color: #c4cedd; border-color: rgba(138,151,173,.3); }
+
+    .imp-dots { display: inline-flex; gap: 3px; align-items: center; padding: 5px 8px; border-radius: 99px; background: rgba(6,8,13,.6); border: 1px solid rgba(255,255,255,.12); }
+    .imp-dots i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,.22); display: block; }
+    .imp-dots i.on { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+
+    /* === LIST CARDS === */
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .ecard {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 16px; padding: 13px; margin-bottom: 10px;
+      display: flex; gap: 12px; align-items: stretch;
+      cursor: pointer; position: relative; overflow: hidden;
+      animation: riseIn .36s var(--spring) both;
+      transition: transform .18s var(--spring), border-color .2s;
+    }
+    .ecard:active { transform: scale(.985); }
+    .ecard::before {
+      content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3.5px;
+      background: var(--stripe, var(--accent));
+    }
+    .ecard.has-clash { border-color: rgba(255,93,93,.38); --stripe: var(--red); }
+    .ecard-thumb {
+      width: 82px; min-height: 82px; border-radius: 11px; overflow: hidden;
+      flex-shrink: 0; background: var(--surface-2);
+    }
+    .ecard-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ecard-body { flex: 1; min-width: 0; padding-left: 4px; }
+    .ecard-meta { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-bottom: 5px; }
+    .ecard-title { font-size: 15.5px; font-weight: 800; line-height: 1.25; margin: 0 0 5px; letter-spacing: -.015em; }
+    .ecard-tldr { font-size: 13px; color: #c4d0e2; margin: 0; line-height: 1.42; }
+
+    /* === FILTER CHIPS & DEADLINES (UNI TAB) === */
+    .chips {
+      display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+      padding-bottom: 6px; margin-bottom: 8px;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0; padding: 6px 11px; border-radius: 99px;
+      border: 1px solid var(--line-strong); background: var(--surface);
+      color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+      transition: all .18s var(--spring);
+    }
+    .chip.active { background: var(--accent); color: #070a10; border-color: transparent; }
+
+    .deadline-box {
+      background: linear-gradient(135deg, rgba(167,139,250,.14), rgba(14,19,29,.95));
+      border: 1px solid rgba(167,139,250,.35);
+      border-radius: 15px; padding: 11px 13px; margin-bottom: 12px;
+    }
+    .dl-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; padding: 5px 0; border-top: 1px solid rgba(255,255,255,.07); }
+    .dl-row:first-of-type { border-top: 0; padding-top: 2px; }
+    .dl-when { font-size: 11.5px; font-weight: 800; color: #d5c5ff; white-space: nowrap; }
+
+    details.monitor-box {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 15px; padding: 11px 13px; margin-bottom: 12px;
+    }
+    details.monitor-box summary {
+      cursor: pointer; list-style: none; display: flex;
+      justify-content: space-between; align-items: center;
+      font-size: 13px; font-weight: 700; color: var(--text);
+    }
+    .mon-grid { display: grid; gap: 7px; margin-top: 10px; }
+    .mon-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 8px 10px; border-radius: 10px; background: var(--surface-2);
+      border: 1px solid var(--line); text-decoration: none; color: var(--text); font-size: 12.5px;
+    }
+    .mon-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+    /* === WEEKLY SVG CAUSAL GRAPH === */
+    .week-head {
+      background: linear-gradient(135deg, rgba(245,158,11,.16), rgba(14,19,29,.95));
+      border: 1px solid rgba(245,158,11,.38); border-radius: 18px;
+      padding: 14px 16px; margin-bottom: 14px;
+    }
+    .week-head h2 { margin: 4px 0 0; font-size: 18px; line-height: 1.25; letter-spacing: -.02em; }
+
+    .chain-card {
+      background: var(--surface); border: 1px solid var(--line-strong);
+      border-radius: 20px; padding: 14px; margin-bottom: 14px;
+      overflow: hidden; animation: riseIn .4s var(--spring) both;
+    }
+    .chain-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 12px; }
+    .chain-title { font-size: 15.5px; font-weight: 800; margin: 0; letter-spacing: -.015em; }
+    .chain-body { position: relative; padding: 4px 0 2px; }
+    .chain-svg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 1; overflow: visible;
+    }
+    .chain-nodes {
+      position: relative; z-index: 2;
+      display: flex; flex-direction: column; gap: 22px;
+    }
+    .g-node {
+      width: min(82%, 340px); text-align: left;
+      padding: 10px 13px; border-radius: 14px;
       background: var(--surface-2);
-      border-radius: 10px;
-      font-size: 13px;
-      text-decoration: none;
-      color: var(--text);
-      border: 1px solid var(--border);
+      border: 1px solid var(--line-strong);
+      color: var(--text); cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      box-shadow: 0 8px 22px rgba(0,0,0,.32);
+      transition: transform .18s var(--spring), border-color .2s;
     }
-    .page-status { font-size: 11.5px; white-space: nowrap; font-weight: 600; }
-    details.raw-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
+    .g-node:active { transform: scale(.97); }
+    .g-node.pos-r { align-self: flex-end; }
+    .g-node.pos-l { align-self: flex-start; }
+    .g-node.k-trigger { border-color: rgba(78,161,255,.55); background: linear-gradient(135deg, rgba(78,161,255,.16), var(--surface-2)); }
+    .g-node.k-reaction { border-color: rgba(245,158,11,.55); background: linear-gradient(135deg, rgba(245,158,11,.14), var(--surface-2)); }
+    .g-node.k-effect { border-color: rgba(52,211,153,.55); background: linear-gradient(135deg, rgba(52,211,153,.14), var(--surface-2)); }
+    .g-kind { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+    .g-label { font-size: 13.5px; font-weight: 750; line-height: 1.25; }
+    .g-arrow { font-size: 15px; color: var(--muted); flex-shrink: 0; }
+    .edge-path {
+      fill: none; stroke-width: 2.2; stroke-linecap: round;
+      transition: stroke-dashoffset .75s var(--spring);
     }
-    details.raw-box summary {
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 14px;
-      color: var(--muted);
-      list-style: none;
+
+    /* === GLOSSARY TERM HIGHLIGHT === */
+    button.term {
+      appearance: none; -webkit-appearance: none;
+      background: rgba(78,161,255,.12); border: 0;
+      border-bottom: 1.5px dashed var(--accent);
+      border-radius: 4px 4px 0 0;
+      color: #cfe6ff; font: inherit; font-weight: 600;
+      padding: 0 3px; cursor: pointer; line-height: inherit;
     }
-    details.raw-box summary::after { content: " ▾"; }
-    details.raw-box[open] summary::after { content: " ▴"; }
-    .raw-item {
-      display: block;
-      padding: 10px 0;
-      border-top: 1px solid var(--border);
-      text-decoration: none;
-      color: var(--text);
-    }
-    .raw-item:first-of-type { margin-top: 10px; }
-    .raw-src { font-size: 11px; color: var(--accent); font-weight: 600; margin-bottom: 2px; }
-    .raw-title { font-size: 13.5px; line-height: 1.4; }
-    .empty { color: var(--muted); font-size: 14px; text-align: center; padding: 18px 8px; }
-    .update-bar {
-      position: fixed;
-      left: 50%;
-      transform: translateX(-50%);
+    button.term:active { background: rgba(78,161,255,.26); }
+
+    .gloss-pop {
+      position: fixed; left: 50%; transform: translateX(-50%) translateY(16px);
       bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px);
-      z-index: 24;
       width: min(calc(100% - 24px), 520px);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 9px 10px 9px 14px;
-      border-radius: 12px;
-      background: #172336;
-      border: 1px solid rgba(88, 166, 255, 0.55);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      z-index: 60; padding: 13px 15px; border-radius: 15px;
+      background: rgba(18,25,38,.96);
+      border: 1px solid var(--accent);
+      box-shadow: 0 18px 42px rgba(0,0,0,.65);
+      backdrop-filter: blur(16px);
+      opacity: 0; pointer-events: none;
+      transition: opacity .22s ease, transform .26s var(--spring);
     }
-    .update-text {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text);
-      line-height: 1.25;
-      min-width: 0;
+    .gloss-pop.open { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+    .gloss-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .gloss-term { font-size: 14px; font-weight: 800; color: var(--accent); }
+    .gloss-def { font-size: 13px; color: #dbe5f3; line-height: 1.42; margin: 0; }
+    .mini-close {
+      border: 0; background: rgba(255,255,255,.08); color: var(--text);
+      width: 26px; height: 26px; border-radius: 50%; cursor: pointer; font-size: 16px;
+      display: grid; place-items: center;
     }
-    .update-sub {
-      display: block;
-      font-size: 11px;
-      font-weight: 400;
-      color: var(--muted);
-      margin-top: 2px;
+
+    /* === BOTTOM SHEET DETAIL === */
+    .sheet-backdrop {
+      position: fixed; inset: 0; z-index: 45;
+      background: rgba(0,0,0,.62);
+      backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px);
+      opacity: 0; pointer-events: none;
+      transition: opacity .26s ease;
     }
-    .update-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+    .sheet {
+      position: fixed; left: 50%; bottom: 0; z-index: 50;
+      width: min(100%, 700px); max-height: 89dvh;
+      transform: translateX(-50%) translateY(105%);
+      transition: transform .34s var(--spring);
+      background: #0d121c;
+      border: 1px solid var(--line-strong); border-bottom: 0;
+      border-radius: 24px 24px 0 0;
+      box-shadow: 0 -20px 60px rgba(0,0,0,.7);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .sheet.open { transform: translateX(-50%) translateY(0); }
+    .sheet.dragging { transition: none; }
+    .sheet-grab {
+      display: flex; align-items: center; justify-content: center;
+      padding: 10px 14px 6px; position: relative; flex-shrink: 0;
+      cursor: grab;
+    }
+    .sheet-handle { width: 42px; height: 4px; border-radius: 99px; background: rgba(255,255,255,.22); }
+    .sheet-x { position: absolute; right: 12px; top: 6px; }
+    .sheet-scroll {
+      overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 0 18px calc(28px + env(safe-area-inset-bottom));
+    }
+    .sheet-hero {
+      position: relative; border-radius: 16px; overflow: hidden;
+      height: 196px; margin: 4px 0 14px; border: 1px solid var(--line);
+    }
+    .sheet-hero img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; }
+    .sheet-credit {
+      position: absolute; right: 8px; bottom: 8px;
+      font-size: 10.5px; font-weight: 700; color: #eef3fb;
+      padding: 3px 8px; border-radius: 99px;
+      background: rgba(6,8,13,.72); backdrop-filter: blur(6px);
+    }
+    .sheet-title { font-size: 22px; font-weight: 850; line-height: 1.18; margin: 8px 0 8px; letter-spacing: -.02em; }
+    .sheet-tldr { font-size: 15px; color: #e2ebf8; margin: 0 0 14px; line-height: 1.48; }
+
+    .blk {
+      border-radius: 14px; padding: 12px 14px; margin-bottom: 11px;
+      background: var(--surface); border: 1px solid var(--line);
+      border-left: 3.5px solid var(--blk-c, var(--accent));
+    }
+    .blk-title {
+      font-size: 10.5px; font-weight: 850; letter-spacing: .07em;
+      text-transform: uppercase; color: var(--blk-c, var(--accent));
+      margin: 0 0 6px;
+    }
+    .blk p { margin: 0; font-size: 14px; color: #d5dfef; line-height: 1.5; }
+    .blk ul { margin: 0; padding-left: 17px; }
+    .blk li { margin: 5px 0; font-size: 14px; color: #d5dfef; line-height: 1.46; }
+    .blk.clash {
+      --blk-c: var(--red);
+      background: linear-gradient(135deg, rgba(255,93,93,.12), rgba(20,16,24,.95));
+      border-color: rgba(255,93,93,.38);
+    }
+    .side-row {
+      margin-top: 8px; padding: 9px 11px; border-radius: 10px;
+      background: rgba(0,0,0,.32); border: 1px solid rgba(255,255,255,.07);
+    }
+    .side-actor { font-size: 11px; font-weight: 800; color: #ffb3b3; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+    .side-claim { font-size: 13.5px; color: #e8edf6; }
+
+    .src-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
+    .src-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 7px 11px; border-radius: 10px;
+      background: var(--surface-2); border: 1px solid var(--line-strong);
+      color: var(--text); text-decoration: none; font-size: 12px; font-weight: 650;
+      max-width: 100%;
+    }
+    .src-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* === RAW ACCORDION & MARKDOWN FALLBACK === */
+    details.raw-box {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 15px; padding: 11px 13px; margin-top: 14px;
+    }
+    details.raw-box summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--muted); list-style: none; }
+    .raw-item { display: block; padding: 9px 0; border-top: 1px solid var(--line); text-decoration: none; color: var(--text); }
+    .raw-item:first-of-type { margin-top: 9px; }
+    .raw-src { font-size: 11px; color: var(--accent); font-weight: 700; }
+    .raw-title { font-size: 13px; line-height: 1.38; }
+
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 15px; margin-bottom: 12px; }
+    .md h3 { font-size: 15px; margin: 14px 0 8px; color: var(--accent); }
+    .md p, .md li { font-size: 14px; color: #dbe3ec; }
+    .md a { color: var(--accent); }
+    .status-banner {
+      padding: 10px 12px; border-radius: 11px; font-size: 13px;
+      margin-bottom: 12px; border: 1px solid var(--line); background: var(--surface-2);
+    }
+    .status-banner.err { border-color: rgba(255,93,93,.48); color: #ffb5b5; background: rgba(255,93,93,.1); }
+    .empty { color: var(--muted); font-size: 14px; text-align: center; padding: 24px 10px; }
+
+    /* === UPDATE BAR & BOTTOM NAV === */
+    .update-bar {
+      position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px);
+      z-index: 28; width: min(calc(100% - 24px), 520px);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 10px 9px 14px; border-radius: 13px;
+      background: #142238; border: 1px solid rgba(78,161,255,.55);
+      box-shadow: 0 12px 32px rgba(0,0,0,.6);
+    }
+    .update-text { font-size: 13px; font-weight: 700; line-height: 1.2; }
+    .update-sub { display: block; font-size: 11px; font-weight: 500; color: var(--muted); margin-top: 2px; }
     .update-btn {
-      border: 0;
-      border-radius: 8px;
-      padding: 7px 12px;
-      background: var(--accent);
-      color: #08101c;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
+      border: 0; border-radius: 8px; padding: 7px 12px;
+      background: var(--accent); color: #070a10; font-size: 12.5px; font-weight: 800; cursor: pointer;
     }
-    .update-btn:active { opacity: 0.88; }
-    .update-close {
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      width: 28px;
-      height: 28px;
-      border-radius: 7px;
-      font-size: 18px;
-      line-height: 1;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-    }
-    .update-close:active { background: rgba(255, 255, 255, 0.08); }
+
     .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 25;
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
       height: calc(var(--nav-h) + env(safe-area-inset-bottom));
       padding-bottom: env(safe-area-inset-bottom);
-      background: rgba(11, 14, 20, 0.96);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      background: rgba(6,8,13,.9);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(4, 1fr);
     }
     .tab-btn {
-      background: none;
-      border: 0;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
+      background: none; border: 0; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; font-size: 10.5px; font-weight: 700; cursor: pointer;
+      transition: color .2s, transform .15s var(--spring);
     }
+    .tab-btn:active { transform: scale(.92); }
     .tab-btn svg { width: 20px; height: 20px; }
     .tab-btn.active { color: var(--accent); }
-    .setup-wrap {
-      max-width: 440px;
-      margin: 24px auto;
-      padding: 0 14px;
-    }
+
+    /* === SETUP & SETTINGS === */
+    .setup-wrap { max-width: 440px; margin: 28px auto; padding: 0 14px; }
     label { display: block; font-size: 12px; color: var(--muted); margin: 12px 0 4px; }
     input[type="text"], input[type="password"] {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 14px;
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); font-size: 14px;
     }
     .btn {
-      width: 100%;
-      margin-top: 16px;
-      padding: 11px 14px;
-      border: 0;
-      border-radius: 10px;
-      background: var(--accent);
-      color: #08101c;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
+      width: 100%; margin-top: 16px; padding: 11px 14px;
+      border: 0; border-radius: 11px; background: var(--accent); color: #070a10;
+      font-weight: 800; font-size: 14px; cursor: pointer;
     }
     .btn-ghost {
-      width: 100%;
-      margin-top: 8px;
-      padding: 10px 14px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: transparent;
-      color: var(--red);
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
+      width: 100%; margin-top: 8px; padding: 10px 14px;
+      border: 1px solid rgba(255,93,93,.35); border-radius: 11px;
+      background: transparent; color: var(--red); font-weight: 700; font-size: 13px; cursor: pointer;
     }
-    .hidden { display: none !important; }
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,.65);
-      z-index: 40;
-      display: grid;
-      place-items: center;
-      padding: 16px;
+      position: fixed; inset: 0; background: rgba(0,0,0,.68);
+      backdrop-filter: blur(6px); z-index: 70;
+      display: grid; place-items: center; padding: 16px;
     }
     .modal {
-      width: 100%;
-      max-width: 420px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
+      width: 100%; max-width: 420px; background: var(--surface);
+      border: 1px solid var(--line-strong); border-radius: 18px; padding: 18px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
   </style>
 </head>
-<body>
+<body data-tab="geopolitics">
   <header id="topbar" class="topbar hidden">
     <div class="topbar-row">
-      <div>
-        <div class="brand" id="tabTitle">Геополитика</div>
+      <div style="min-width:0;">
+        <div class="brand" id="tabTitle">Мир</div>
         <div class="meta" id="updatedMeta">Загрузка…</div>
       </div>
       <div class="actions">
@@ -347,15 +625,15 @@
 
   <section id="setupView" class="setup-wrap hidden">
     <div class="card">
-      <h2 style="margin:0 0 6px;font-size:19px;">Подключение приватного архива</h2>
+      <h2 style="margin:0 0 6px;font-size:20px;">Подключение приватного архива</h2>
       <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">
-        Токен хранится только локально в этом браузере и никуда не отправляется, кроме официального GitHub API.
+        Токен хранится локально в этом браузере и ходит только к официальному GitHub API.
       </p>
       <div id="setupErr" class="status-banner err hidden"></div>
-      <label for="sOwner">Владелец GitHub (логин)</label>
-      <input id="sOwner" type="text" autocomplete="off" placeholder="например: username">
-      <label for="sRepo">Название приватного репозитория</label>
-      <input id="sRepo" type="text" autocomplete="off" placeholder="например: archive-repo">
+      <label for="sOwner">Владелец GitHub</label>
+      <input id="sOwner" type="text" autocomplete="off" placeholder="например: dalenwq">
+      <label for="sRepo">Приватный репозиторий</label>
+      <input id="sRepo" type="text" autocomplete="off" placeholder="например: Warchive">
       <label for="sBranch">Ветка</label>
       <input id="sBranch" type="text" autocomplete="off" value="main">
       <label for="sToken">Read-only токен (Contents: Read-only)</label>
@@ -374,11 +652,28 @@
       Вышла свежая сводка
       <span id="updateSub" class="update-sub"></span>
     </div>
-    <div class="update-actions">
+    <div style="display:flex;align-items:center;gap:4px;">
       <button id="updateShowBtn" class="update-btn">Показать</button>
-      <button id="updateDismissBtn" class="update-close" aria-label="Скрыть">×</button>
+      <button id="updateDismissBtn" class="mini-close" aria-label="Скрыть">×</button>
     </div>
   </div>
+
+  <div id="glossPop" class="gloss-pop" role="dialog" aria-live="polite">
+    <div class="gloss-top">
+      <span id="glossTerm" class="gloss-term"></span>
+      <button id="glossClose" class="mini-close" aria-label="Закрыть">×</button>
+    </div>
+    <p id="glossDef" class="gloss-def"></p>
+  </div>
+
+  <div id="sheetBackdrop" class="sheet-backdrop"></div>
+  <section id="sheet" class="sheet" aria-hidden="true">
+    <div id="sheetGrab" class="sheet-grab">
+      <div class="sheet-handle"></div>
+      <button id="sheetClose" class="mini-close sheet-x" aria-label="Закрыть">×</button>
+    </div>
+    <div id="sheetScroll" class="sheet-scroll"></div>
+  </section>
 
   <nav id="bottomNav" class="bottom-nav hidden">
     <button class="tab-btn active" data-tab="geopolitics">
@@ -394,14 +689,14 @@
       <span>Вузы</span>
     </button>
     <button class="tab-btn" data-tab="weekly">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-      <span>Неделя</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="12" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8.5 7l7 4M15.5 13l-7 4"/></svg>
+      <span>Связи</span>
     </button>
   </nav>
 
   <div id="settingsModal" class="modal-backdrop hidden">
     <div class="modal">
-      <h3 style="margin:0 0 10px;">Настройки подключения</h3>
+      <h3 style="margin:0 0 8px;">Настройки подключения</h3>
       <label for="mOwner">Владелец</label>
       <input id="mOwner" type="text">
       <label for="mRepo">Репозиторий</label>
@@ -411,50 +706,124 @@
       <label for="mToken">Токен (оставь пустым, чтобы не менять)</label>
       <input id="mToken" type="password" placeholder="Новый токен…">
       <button id="mSaveBtn" class="btn">Сохранить и обновить</button>
-      <button id="mCloseBtn" class="btn" style="background:var(--surface-2);color:var(--text);margin-top:8px;">Закрыть</button>
-      <button id="mLogoutBtn" class="btn-ghost">Сбросить токен и кэш на устройстве</button>
+      <button id="mCloseBtn" class="btn" style="background:var(--surface-3);color:var(--text);margin-top:8px;">Закрыть</button>
+      <button id="mLogoutBtn" class="btn-ghost">Сбросить токен и кэш</button>
     </div>
   </div>
 
   <script>
     const CFG_KEY = "reader_cfg_v1";
     const CACHE_KEY = "reader_cache_v1";
+    const MODE_KEY = "reader_modes_v2";
+    const IDB_NAME = "reader_store_v2";
     const AUTO_CHECK_MS = 60 * 1000;
+
     const TAB_TITLES = {
-      geopolitics: "Геополитика",
+      geopolitics: "Мир и конфликты",
       science: "Наука",
       universities_exit: "Вузы, санкции и выезд",
-      weekly: "Новости недели"
+      weekly: "Связи недели"
     };
-    const BADGE_MAP = {
-      "ПРИНЯТО": "b-ok",
-      "ВУЗЫ РФ": "b-blue",
-      "ВУЗЫ МИРА": "b-purple",
-      "САНКЦИИ": "b-red",
-      "ЗАКОНОПРОЕКТ": "b-warn",
-      "ШУМ/ЗАЯВЛЕНИЕ": "b-muted",
+    const BADGE_CLASS = {
+      "КОНФЛИКТ": "b-red",
+      "ГЕОПОЛИТИКА": "b-blue",
+      "ЦИФРА/ПРАВО": "b-violet",
+      "ЭКОНОМИКА": "b-warn",
+      "ТЕХНОЛОГИИ": "b-teal",
+      "БИОТЕХ": "b-ok",
+      "ГЕНЕТИКА": "b-teal",
+      "ОКЕАНОЛОГИЯ": "b-blue",
+      "ХИМИЯ": "b-violet",
+      "КОСМОС": "b-blue",
+      "ПСИХОЛОГИЯ": "b-warn",
       "РЕЦЕНЗИРУЕМЫЙ ЖУРНАЛ": "b-ok",
-      "РАННЯЯ СТАДИЯ/МОДЕЛЬ": "b-warn",
-      "МИССИЯ/ТЕХНОЛОГИЯ": "b-blue"
+      "РАННЯЯ СТАДИЯ": "b-warn",
+      "МИССИЯ/ТЕХНОЛОГИЯ": "b-blue",
+      "ПРИНЯТО": "b-ok",
+      "САНКЦИИ": "b-red",
+      "ВУЗЫ РФ": "b-blue",
+      "ВУЗЫ МИРА": "b-violet",
+      "ЗАКОНОПРОЕКТ": "b-warn",
+      "ШУМ": "b-muted",
+      "ПОДТВЕРЖДЕНО": "b-ok",
+      "ОДНА СТОРОНА": "b-warn",
+      "СПИН/СЛУХ": "b-red"
     };
+    const COVER_PALETTE = [
+      ["rgba(78,161,255,.36)", "rgba(45,212,191,.2)"],
+      ["rgba(255,93,93,.34)", "rgba(245,158,11,.18)"],
+      ["rgba(167,139,250,.36)", "rgba(78,161,255,.2)"],
+      ["rgba(52,211,153,.32)", "rgba(78,161,255,.18)"],
+      ["rgba(245,158,11,.32)", "rgba(255,93,93,.18)"]
+    ];
 
     let cfg = null;
     let payload = null;
     let currentKey = "";
-    let cachedKey = "";
     let pendingLatest = null;
     let dismissedKey = "";
     let lastArchiveListKey = "";
     let activeTab = "geopolitics";
+    let uniFilter = "ALL";
+    let viewModes = { geopolitics: "deck", science: "deck" };
     let statusMsg = null;
     let fetchSeq = 0;
     let activeRequests = 0;
     let lastCheckAt = 0;
     let metaTimer = null;
+    let glossaryMap = new Map();
+    let glossaryRegex = null;
+    let cardRegistry = new Map();
+    let activeSlideIdx = 0;
+    let graphObserver = null;
 
     const $ = id => document.getElementById(id);
 
-    function escHtml(s) {
+    /* === SAFE INDEXEDDB === */
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        if (!("indexedDB" in window)) return reject(new Error("no idb"));
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore("kv");
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function idbGet(key) {
+      try {
+        const db = await openDB();
+        return await new Promise(res => {
+          const tx = db.transaction("kv", "readonly").objectStore("kv").get(key);
+          tx.onsuccess = () => res(tx.result || null);
+          tx.onerror = () => res(null);
+        });
+      } catch { return null; }
+    }
+    async function idbSet(key, val) {
+      try {
+        const db = await openDB();
+        await new Promise(res => {
+          const tx = db.transaction("kv", "readwrite");
+          tx.objectStore("kv").put(val, key);
+          tx.oncomplete = () => res();
+          tx.onerror = () => res();
+        });
+      } catch {}
+    }
+    async function idbClear() {
+      try {
+        const db = await openDB();
+        await new Promise(res => {
+          const tx = db.transaction("kv", "readwrite");
+          tx.objectStore("kv").clear();
+          tx.oncomplete = () => res();
+          tx.onerror = () => res();
+        });
+      } catch {}
+    }
+
+    /* === ESCAPE & GLOSSARY === */
+    function esc(s) {
       return String(s ?? "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
@@ -462,108 +831,109 @@
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
     }
-
+    function escRe(s) {
+      return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
     function safeUrl(u) {
       return /^https?:\/\//i.test(u || "") ? u : "#";
     }
-
-    function issueKey(d) {
-      if (!d) return "";
-      return JSON.stringify([d.date, d.updated_utc, d.ai_enabled, d.ai_digests, d.tabs]);
+    function safeImg(u) {
+      return /^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(u || "") ? u : "";
     }
 
+    function rebuildGlossary(data) {
+      glossaryMap = new Map();
+      glossaryRegex = null;
+      const list = (data && Array.isArray(data.glossary)) ? data.glossary : [];
+      const terms = [];
+      for (const item of list) {
+        const t = String(item?.term || "").trim();
+        const d = String(item?.def || "").trim();
+        if (t.length < 2 || !d) continue;
+        const k = t.toLowerCase();
+        if (!glossaryMap.has(k)) {
+          glossaryMap.set(k, { term: t, def: d });
+          terms.push(t);
+        }
+      }
+      if (!terms.length) return;
+      terms.sort((a, b) => b.length - a.length);
+      const pattern = terms.slice(0, 60).map(escRe).join("|");
+      try {
+        glossaryRegex = new RegExp(`(?<![\\p{L}\\p{N}_])(${pattern})(?![\\p{L}\\p{N}_])`, "giu");
+      } catch {
+        glossaryRegex = null;
+      }
+    }
+
+    function richText(raw) {
+      const escaped = esc(raw);
+      if (!glossaryRegex) return escaped;
+      const tokens = [];
+      glossaryRegex.lastIndex = 0;
+      const masked = escaped.replace(glossaryRegex, match => {
+        const key = match.toLowerCase();
+        if (!glossaryMap.has(key)) return match;
+        const idx = tokens.length;
+        tokens.push(`<button type="button" class="term" data-term="${esc(key)}">${match}</button>`);
+        return `\u0000T${idx}\u0000`;
+      });
+      return masked.replace(/\u0000T(\d+)\u0000/g, (_, i) => tokens[Number(i)]);
+    }
+
+    function badge(label, fallback = "b-muted") {
+      const k = String(label || "").trim().toUpperCase();
+      if (!k) return "";
+      const cls = BADGE_CLASS[k] || fallback;
+      return `<span class="badge ${cls}">${esc(label)}</span>`;
+    }
+    function impDots(n) {
+      const v = Math.max(1, Math.min(5, Number(n) || 3));
+      return `<span class="imp-dots" title="Важность: ${v}/5">${Array.from({length: 5}, (_, i) => `<i class="${i < v ? "on" : ""}"></i>`).join("")}</span>`;
+    }
+    function coverArtHtml(idx) {
+      const [a, b] = COVER_PALETTE[idx % COVER_PALETTE.length];
+      return `<div class="cover-art" style="--cover-a:${a};--cover-b:${b};"><span class="cover-num">${String(idx + 1).padStart(2, "0")}</span></div>`;
+    }
+    function renderSources(sources) {
+      if (!Array.isArray(sources) || !sources.length) return "";
+      return `
+        <div class="blk" style="--blk-c:var(--muted);">
+          <div class="blk-title">Первоисточники</div>
+          <div class="src-list">
+            ${sources.map(s => `
+              <a class="src-chip" href="${safeUrl(s.link)}" target="_blank" rel="noopener noreferrer">
+                <span>${esc(s.source)} ↗</span>
+              </a>`).join("")}
+          </div>
+        </div>`;
+    }
+
+    /* === ISSUE KEY & API === */
+    function issueKey(d) {
+      if (!d) return "";
+      return JSON.stringify([d.date, d.updated_utc, d.version || 1, d.ai_digests]);
+    }
     function formatStamp(d) {
       return (d && (d.updated_utc || d.date)) || "";
     }
-
-    function setMeta(text, revertAfterMs = 0) {
-      if (metaTimer) {
-        clearTimeout(metaTimer);
-        metaTimer = null;
-      }
+    function setMeta(text, revertMs = 0) {
+      if (metaTimer) { clearTimeout(metaTimer); metaTimer = null; }
       $("updatedMeta").textContent = text;
-      if (revertAfterMs > 0) {
+      if (revertMs > 0) {
         metaTimer = setTimeout(() => {
           $("updatedMeta").textContent = payload ? formatStamp(payload) : "";
           metaTimer = null;
-        }, revertAfterMs);
+        }, revertMs);
       }
     }
-
     function setRefreshing(on) {
       activeRequests = Math.max(0, activeRequests + (on ? 1 : -1));
       $("refreshBtn").classList.toggle("spinning", activeRequests > 0);
     }
 
-    function showUpdateBar(data) {
-      $("updateSub").textContent = formatStamp(data);
-      $("updateBar").classList.remove("hidden");
-    }
-
-    function hideUpdateBar() {
-      $("updateBar").classList.add("hidden");
-    }
-
-    function formatInline(raw) {
-      let s = escHtml(raw);
-      const links = [];
-      s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, text, url) => {
-        const idx = links.length;
-        links.push(`<a href="${url}" target="_blank" rel="noopener noreferrer">${text}</a>`);
-        return `\u0000L${idx}\u0000`;
-      });
-      s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
-      s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-      s = s.replace(/\[([^\]]+)\]/g, (m, label) => {
-        const key = label.trim();
-        return BADGE_MAP[key] ? `<span class="badge ${BADGE_MAP[key]}">${key}</span>` : m;
-      });
-      s = s.replace(/\u0000L(\d+)\u0000/g, (_, idx) => links[Number(idx)]);
-      return s;
-    }
-
-    function renderMarkdown(md) {
-      if (!md) return `<p class="empty">Раздел пока пуст.</p>`;
-      if (String(md).startsWith("Ошибка ИИ-анализа:")) {
-        return `<div class="status-banner err">${escHtml(md)}</div>`;
-      }
-      const lines = String(md).replace(/\r\n/g, "\n").split("\n");
-      const out = [];
-      let inUl = false;
-      const closeUl = () => { if (inUl) { out.push("</ul>"); inUl = false; } };
-
-      for (const line of lines) {
-        const t = line.trim();
-        if (!t) { closeUl(); continue; }
-        if (/^---+$/.test(t)) { closeUl(); out.push("<hr>"); continue; }
-        const h = t.match(/^#{1,4}\s+(.*)$/);
-        if (h) { closeUl(); out.push(`<h3>${formatInline(h[1])}</h3>`); continue; }
-        const ul = t.match(/^[-*•]\s+(.*)$/);
-        if (ul) {
-          if (!inUl) { out.push("<ul>"); inUl = true; }
-          out.push(`<li>${formatInline(ul[1])}</li>`);
-          continue;
-        }
-        const sec = t.match(/^(\d+)\)\s+(.*)$/);
-        if (sec) { closeUl(); out.push(`<h3>${escHtml(sec[1])}) ${formatInline(sec[2])}</h3>`); continue; }
-        const num = t.match(/^(\d+)\.\s+(.*)$/);
-        if (num) { closeUl(); out.push(`<p class="item-head"><span class="num">${escHtml(num[1])}.</span> ${formatInline(num[2])}</p>`); continue; }
-        closeUl();
-        out.push(`<p>${formatInline(t)}</p>`);
-      }
-      closeUl();
-      return out.join("\n");
-    }
-
-    function loadCfg() {
-      try {
-        const raw = localStorage.getItem(CFG_KEY);
-        return raw ? JSON.parse(raw) : null;
-      } catch { return null; }
-    }
-
     async function ghFetch(path, isRaw) {
-      const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${path}?ref=${encodeURIComponent(cfg.branch || "main")}`;
+      const url = `[https://api.github.com/repos/$](https://api.github.com/repos/$){encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${path}?ref=${encodeURIComponent(cfg.branch || "main")}`;
       const res = await fetch(url, {
         cache: "no-store",
         headers: {
@@ -573,8 +943,8 @@
       });
       if (!res.ok) {
         if (res.status === 401) throw new Error("Токен недействителен или истёк (401).");
-        if (res.status === 403) throw new Error("Нет прав доступа или лимит API (403).");
-        if (res.status === 404) throw new Error("Репозиторий или файл не найден (404). Проверь имя и права токена (Contents: Read-only).");
+        if (res.status === 403) throw new Error("Нет доступа или лимит API (403).");
+        if (res.status === 404) throw new Error("Репозиторий или файл не найден (404).");
         throw new Error(`Ошибка GitHub API: HTTP ${res.status}`);
       }
       return await res.json();
@@ -584,108 +954,586 @@
       try {
         const list = await ghFetch("archive", false);
         if (!Array.isArray(list)) return;
-        const files = list
-          .map(x => x.name)
-          .filter(n => /^\d{4}-\d{2}-\d{2}\.json$/.test(n))
-          .sort()
-          .reverse();
+        const files = list.map(x => x.name).filter(n => /^\d{4}-\d{2}-\d{2}\.json$/.test(n)).sort().reverse();
         const key = files.join(",");
         if (key === lastArchiveListKey) return;
         lastArchiveListKey = key;
         const sel = $("dateSelect");
         const cur = sel.value;
         sel.innerHTML = `<option value="latest">Свежий</option>` +
-          files.map(n => {
-            const d = n.replace(".json", "");
-            return `<option value="${escHtml(n)}">${escHtml(d)}</option>`;
-          }).join("");
+          files.map(n => `<option value="${esc(n)}">${esc(n.replace(".json", ""))}</option>`).join("");
         if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
       } catch {}
     }
 
-    function saveCache(data, key) {
-      if (key === cachedKey) return;
-      try {
-        localStorage.setItem(CACHE_KEY, JSON.stringify(data));
-        cachedKey = key;
-      } catch {}
-    }
-
-    function renderStatus() {
-      $("statusSlot").innerHTML = statusMsg
-        ? `<div class="status-banner ${statusMsg.type}">${escHtml(statusMsg.text)}</div>`
-        : "";
-    }
-
+    /* === RENDERERS === */
     function renderRawList(items) {
       if (!Array.isArray(items) || !items.length) return "";
       const valid = items.filter(x => x.group !== "error" && x.title);
       const errs = items.filter(x => x.group === "error");
       return `
         <details class="raw-box">
-          <summary>Первоисточники (${valid.length}${errs.length ? `, ошибок: ${errs.length}` : ""})</summary>
+          <summary>Все сырые заголовки (${valid.length}${errs.length ? `, ошибок: ${errs.length}` : ""}) ▾</summary>
           ${valid.map(x => `
             <a class="raw-item" href="${safeUrl(x.link)}" target="_blank" rel="noopener noreferrer">
-              <div class="raw-src">${escHtml(x.source)}${x.group ? " · " + escHtml(x.group) : ""}</div>
-              <div class="raw-title">${escHtml(x.title)}</div>
-            </a>
-          `).join("")}
+              <div class="raw-src">${esc(x.source)}${x.group ? " · " + esc(x.group) : ""}</div>
+              <div class="raw-title">${esc(x.title)}</div>
+            </a>`).join("")}
           ${errs.map(x => `
             <div class="raw-item">
-              <div class="raw-src" style="color:var(--red);">${escHtml(x.source)}</div>
-              <div class="raw-title" style="color:var(--muted);">${escHtml(x.title)}</div>
-            </div>
-          `).join("")}
+              <div class="raw-src" style="color:var(--red);">${esc(x.source)}</div>
+              <div class="raw-title" style="color:var(--muted);">${esc(x.title)}</div>
+            </div>`).join("")}
         </details>`;
     }
 
-    function renderPageChecks(checks) {
-      if (!Array.isArray(checks) || !checks.length) return "";
-      return `
-        <div class="card">
-          <div style="font-size:13px;font-weight:700;margin-bottom:8px;color:var(--muted);">Прямой мониторинг страниц</div>
-          <div class="pages-grid">
-            ${checks.map(p => {
-              const s = String(p.status || "");
-              const isChg = s.includes("ИЗМЕНЕНИЯ");
-              const isErr = s.includes("Ошибка");
-              const color = isChg ? "var(--warn)" : isErr ? "var(--red)" : "var(--ok)";
-              return `
-                <a class="page-item" href="${safeUrl(p.url)}" target="_blank" rel="noopener noreferrer">
-                  <span>${escHtml(p.name)}</span>
-                  <span class="page-status" style="color:${color};">${escHtml(s)}</span>
-                </a>`;
-            }).join("")}
+    function renderFallbackMarkdown(md) {
+      if (!md) return `<p class="empty">Раздел пока пуст.</p>`;
+      if (String(md).startsWith("Ошибка ИИ-анализа:")) {
+        return `<div class="status-banner err">${esc(md)}</div>`;
+      }
+      const lines = String(md).split(/\r?\n/);
+      const html = lines.map(l => {
+        const t = l.trim();
+        if (!t) return "";
+        if (/^#{1,4}\s+/.test(t)) return `<h3>${esc(t.replace(/^#{1,4}\s+/, ""))}</h3>`;
+        if (/^[-*•]\s+/.test(t)) return `<p>• ${esc(t.replace(/^[-*•]\s+/, ""))}</p>`;
+        return `<p>${esc(t)}</p>`;
+      }).join("");
+      return `<div class="card md">${html}</div>`;
+    }
+
+    function registerCard(key, kind, data, idx) {
+      cardRegistry.set(key, { kind, data, idx });
+      return key;
+    }
+
+    function renderDeckView(cards, kind, introText) {
+      const mode = viewModes[kind] || "deck";
+      let html = `
+        <div class="subbar">
+          <div class="intro-line">${esc(introText || "")}</div>
+          <div class="seg">
+            <button data-mode="deck" class="${mode === "deck" ? "active" : ""}">Слайды</button>
+            <button data-mode="list" class="${mode === "list" ? "active" : ""}">Лента</button>
           </div>
         </div>`;
+
+      if (mode === "deck") {
+        html += `<div class="deck-progress" id="deckProgress">
+          ${cards.map((_, i) => `<button class="deck-bar ${i === 0 ? "active" : ""}" data-slide="${i}" aria-label="Слайд ${i + 1}"><span></span></button>`).join("")}
+        </div>
+        <div class="deck-wrap">
+          <button class="deck-nav-btn deck-prev" id="deckPrev" aria-label="Назад">‹</button>
+          <button class="deck-nav-btn deck-next" id="deckNext" aria-label="Вперёд">›</button>
+          <div class="deck" id="deck">
+            ${cards.map((c, i) => {
+              const rkey = registerCard(`${kind}:${i}`, kind, c, i);
+              const img = safeImg(c.image_data);
+              const isClash = kind === "geopolitics" && c.clash && c.clash.has_diff;
+              const topBadge = kind === "geopolitics" ? badge(c.category) : badge(c.field);
+              const subBadge = kind === "geopolitics" ? badge(c.confidence) : badge(c.evidence);
+              return `
+                <article class="slide ${i === 0 ? "is-active" : ""} ${isClash ? "has-clash" : ""}" data-card="${rkey}">
+                  <div class="slide-bg">
+                    ${img ? `<img src="${img}" alt="" loading="eager">` : coverArtHtml(i)}
+                  </div>
+                  <div class="slide-scrim"></div>
+                  <div class="slide-top">
+                    <div style="display:flex;gap:5px;flex-wrap:wrap;">${topBadge}</div>
+                    ${impDots(c.importance)}
+                  </div>
+                  <div class="slide-content">
+                    <div class="slide-anim">${subBadge}</div>
+                    <h2 class="slide-title slide-anim">${richText(c.title)}</h2>
+                    <p class="slide-tldr slide-anim">${richText(c.tldr)}</p>
+                    ${isClash ? `<div class="clash-pill slide-anim">Столкновение версий · есть расхождения</div>` : ""}
+                    <div class="slide-foot slide-anim">
+                      <span>${c.image_credit ? esc(c.image_credit) : `${(c.sources || []).length} ист.`} · ${i + 1}/${cards.length}</span>
+                      <span class="open-cta">Разобрать →</span>
+                    </div>
+                  </div>
+                </article>`;
+            }).join("")}
+          </div>
+        </div>
+        <div class="deck-hint">Свайпай вбок · тап по карточке открывает разбор</div>`;
+      } else {
+        html += cards.map((c, i) => {
+          const rkey = registerCard(`${kind}:${i}`, kind, c, i);
+          const img = safeImg(c.image_data);
+          const isClash = kind === "geopolitics" && c.clash && c.clash.has_diff;
+          const stripe = kind === "science" ? "var(--teal)" : (isClash ? "var(--red)" : "var(--accent)");
+          return `
+            <article class="ecard ${isClash ? "has-clash" : ""}" style="--stripe:${stripe};animation-delay:${i * 45}ms;" data-card="${rkey}">
+              ${img ? `<div class="ecard-thumb"><img src="${img}" alt="" loading="lazy"></div>` : ""}
+              <div class="ecard-body">
+                <div class="ecard-meta">
+                  ${kind === "geopolitics" ? badge(c.category) : badge(c.field)}
+                  ${isClash ? badge("РАСХОЖДЕНИЕ", "b-red") : ""}
+                  ${impDots(c.importance)}
+                </div>
+                <h3 class="ecard-title">${richText(c.title)}</h3>
+                <p class="ecard-tldr">${richText(c.tldr)}</p>
+              </div>
+            </article>`;
+        }).join("");
+      }
+      return html;
+    }
+
+    function renderUniTab(uni, tabs) {
+      const checks = Array.isArray(tabs.page_checks) ? tabs.page_checks : [];
+      const changedCount = checks.filter(p => String(p.status || "").includes("ИЗМЕНЕНИЯ")).length;
+      const errCount = checks.filter(p => String(p.status || "").includes("Ошибка")).length;
+
+      let html = "";
+      if (uni && Array.isArray(uni.deadlines) && uni.deadlines.length) {
+        html += `<div class="deadline-box">
+          <div style="font-size:10.5px;font-weight:850;letter-spacing:.07em;text-transform:uppercase;color:#cbb6ff;margin-bottom:4px;">Сроки и сигналы</div>
+          ${uni.deadlines.map(d => `
+            <div class="dl-row">
+              <span>${esc(d.label)}</span>
+              <span class="dl-when">${esc(d.when)}</span>
+            </div>`).join("")}
+        </div>`;
+      }
+
+      if (checks.length) {
+        const badgeSummary = changedCount
+          ? `<span class="badge b-warn">ИЗМЕНЕНИЯ: ${changedCount}</span>`
+          : (errCount ? `<span class="badge b-red">ОШИБОК: ${errCount}</span>` : `<span class="badge b-ok">БЕЗ ИЗМЕНЕНИЙ</span>`);
+        html += `
+          <details class="monitor-box" ${changedCount ? "open" : ""}>
+            <summary>
+              <span>Мониторинг страниц (${checks.length})</span>
+              ${badgeSummary}
+            </summary>
+            <div class="mon-grid">
+              ${checks.map(p => {
+                const s = String(p.status || "");
+                const dot = s.includes("ИЗМЕНЕНИЯ") ? "var(--warn)" : (s.includes("Ошибка") ? "var(--red)" : "var(--ok)");
+                return `<a class="mon-item" href="${safeUrl(p.url)}" target="_blank" rel="noopener noreferrer">
+                  <span style="display:flex;align-items:center;gap:8px;min-width:0;"><i class="mon-dot" style="background:${dot};"></i><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(p.name)}</span></span>
+                  <span style="font-size:11px;color:${dot};font-weight:700;white-space:nowrap;">${esc(s)}</span>
+                </a>`;
+              }).join("")}
+            </div>
+          </details>`;
+      }
+
+      if (!uni || !Array.isArray(uni.cards)) {
+        return html + renderFallbackMarkdown(payload.ai_digests?.universities_exit);
+      }
+
+      const filters = [
+        ["ALL", "Все"],
+        ["PRIORITY", "МГУ/СПбГУ/ВГУ/РХТУ"],
+        ["САНКЦИИ", "Санкции"],
+        ["ВУЗЫ МИРА", "Мир"],
+        ["ВЫЕЗД И ВИЗЫ", "Визы"]
+      ];
+      html += `<div class="chips">
+        ${filters.map(([k, lbl]) => `<button class="chip ${uniFilter === k ? "active" : ""}" data-ufilter="${k}">${lbl}</button>`).join("")}
+      </div>`;
+
+      const filtered = uni.cards.filter(c => {
+        if (uniFilter === "ALL") return true;
+        if (uniFilter === "PRIORITY") {
+          const hay = (JSON.stringify(c.uni_focus || []) + " " + (c.title || "") + " " + (c.tldr || "")).toUpperCase();
+          return ["МГУ", "СПБГУ", "ВГУ", "РХТУ", "МЕНДЕЛЕЕВ"].some(w => hay.includes(w));
+        }
+        return String(c.section || "").toUpperCase().includes(uniFilter) || String(c.tag || "").toUpperCase().includes(uniFilter);
+      });
+
+      if (!filtered.length) {
+        return html + `<p class="empty">По этому фильтру новостей в текущем выпуске нет.</p>`;
+      }
+
+      html += filtered.map((c, i) => {
+        const rkey = registerCard(`uni:${i}`, "uni", c, i);
+        const tag = String(c.tag || "").toUpperCase();
+        const stripe = tag === "САНКЦИИ" ? "var(--red)" : (tag === "ПРИНЯТО" ? "var(--ok)" : (tag === "ВУЗЫ МИРА" ? "var(--violet)" : "var(--accent)"));
+        return `
+          <article class="ecard" style="--stripe:${stripe};animation-delay:${i * 40}ms;" data-card="${rkey}">
+            <div class="ecard-body">
+              <div class="ecard-meta">
+                ${badge(c.tag)}
+                ${badge(c.section, "b-muted")}
+                ${impDots(c.importance)}
+              </div>
+              <h3 class="ecard-title">${richText(c.title)}</h3>
+              <p class="ecard-tldr">${richText(c.tldr)}</p>
+            </div>
+          </article>`;
+      }).join("");
+      return html;
+    }
+
+    function renderWeeklyTab(wk, tabs) {
+      const days = tabs.weekly_days_collected ?? "—";
+      if (!wk || (!Array.isArray(wk.chains) && !Array.isArray(wk.shifts))) {
+        return `<div class="status-banner">Окно накопления: <strong>${esc(days)} / 7 дн.</strong></div>` +
+          renderFallbackMarkdown(payload.ai_digests?.weekly);
+      }
+
+      let html = `
+        <div class="week-head">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span class="badge b-warn">СВОДКА НЕДЕЛИ</span>
+            <span style="font-size:11.5px;color:var(--muted);font-weight:700;">Окно: ${esc(days)} / 7 дн.</span>
+          </div>
+          <h2>${richText(wk.headline || "Главные причинно-следственные цепочки")}</h2>
+        </div>`;
+
+      (wk.chains || []).forEach((ch, ci) => {
+        const nodes = Array.isArray(ch.nodes) ? ch.nodes : [];
+        html += `
+          <div class="chain-card" data-chain="${ci}" style="animation-delay:${ci * 70}ms;">
+            <div class="chain-top">
+              <div>
+                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:4px;">
+                  ${badge(ch.theme || "СВЯЗЬ")}
+                  ${ch.horizon ? `<span class="badge b-muted">${esc(ch.horizon)}</span>` : ""}
+                </div>
+                <h3 class="chain-title">${richText(ch.title)}</h3>
+              </div>
+            </div>
+            <div class="chain-body">
+              <svg class="chain-svg" aria-hidden="true"></svg>
+              <div class="chain-nodes">
+                ${nodes.map((n, ni) => {
+                  const rkey = registerCard(`node:${ci}:${ni}`, "node", { ...n, chainTitle: ch.title, theme: ch.theme, horizon: ch.horizon }, ni);
+                  const kind = (n.kind || (ni === 0 ? "trigger" : (ni === nodes.length - 1 ? "effect" : "reaction"))).toLowerCase();
+                  const kindTxt = kind === "trigger" ? "Импульс" : (kind === "reaction" ? "Реакция" : "Эффект");
+                  return `
+                    <button type="button" class="g-node k-${esc(kind)} ${ni % 2 === 1 ? "pos-r" : "pos-l"}" data-card="${rkey}">
+                      <div>
+                        <span class="g-kind">${kindTxt} · ${ni + 1}</span>
+                        <span class="g-label">${esc(n.label)}</span>
+                      </div>
+                      <span class="g-arrow">→</span>
+                    </button>`;
+                }).join("")}
+              </div>
+            </div>
+          </div>`;
+      });
+
+      if (Array.isArray(wk.shifts) && wk.shifts.length) {
+        html += `<div style="font-size:11px;font-weight:850;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:18px 2px 8px;">Системные сдвиги</div>`;
+        html += wk.shifts.map((sh, i) => {
+          const rkey = registerCard(`shift:${i}`, "shift", sh, i);
+          return `
+            <article class="ecard" style="--stripe:var(--warn);animation-delay:${i * 45}ms;" data-card="${rkey}">
+              <div class="ecard-body">
+                <div class="ecard-meta">${impDots(sh.importance)}</div>
+                <h3 class="ecard-title">${richText(sh.title)}</h3>
+                <p class="ecard-tldr">${richText(sh.changed)}</p>
+              </div>
+            </article>`;
+        }).join("");
+      }
+      return html;
+    }
+
+    function drawChainEdges() {
+      document.querySelectorAll(".chain-card").forEach(card => {
+        const body = card.querySelector(".chain-body");
+        const svg = card.querySelector(".chain-svg");
+        const nodes = [...card.querySelectorAll(".g-node")];
+        if (!body || !svg || nodes.length < 2) return;
+
+        const br = body.getBoundingClientRect();
+        if (!br.width || !br.height) return;
+        svg.setAttribute("viewBox", `0 0 ${br.width} ${br.height}`);
+        const id = card.dataset.chain || "0";
+        const colors = ["#4ea1ff", "#f59e0b", "#34d399", "#a78bfa"];
+
+        let markup = `<defs>${colors.map((c, i) =>
+          `<marker id="arr-${id}-${i}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L8 5 L0 9 z" fill="${c}"/></marker>`
+        ).join("")}</defs>`;
+
+        nodes.slice(0, -1).forEach((a, i) => {
+          const b = nodes[i + 1];
+          const ar = a.getBoundingClientRect();
+          const br2 = b.getBoundingClientRect();
+          const x1 = ar.left - br.left + ar.width * (i % 2 === 0 ? 0.72 : 0.28);
+          const y1 = ar.bottom - br.top;
+          const x2 = br2.left - br.left + br2.width * (i % 2 === 0 ? 0.35 : 0.65);
+          const y2 = br2.top - br.top - 2;
+          const dy = Math.max(18, (y2 - y1) * 0.75);
+          const col = colors[i % colors.length];
+          const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${x1.toFixed(1)} ${(y1 + dy).toFixed(1)}, ${x2.toFixed(1)} ${(y2 - dy).toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+          markup += `<circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="3.5" fill="${col}"/>`;
+          markup += `<path class="edge-path" data-idx="${i}" d="${d}" stroke="${col}" marker-end="url(#arr-${id}-${i})"/>`;
+        });
+
+        svg.innerHTML = markup;
+        svg.querySelectorAll(".edge-path").forEach((p, i) => {
+          const len = p.getTotalLength();
+          p.style.strokeDasharray = `${len}`;
+          p.style.strokeDashoffset = `${len}`;
+          setTimeout(() => { p.style.strokeDashoffset = "0"; }, 90 + i * 160);
+        });
+      });
+    }
+
+    function bindDeckControls() {
+      const deck = $("deck");
+      if (!deck) return;
+      const slides = [...deck.querySelectorAll(".slide")];
+      const bars = [...document.querySelectorAll("#deckProgress .deck-bar")];
+
+      const setActive = idx => {
+        activeSlideIdx = Math.max(0, Math.min(slides.length - 1, idx));
+        slides.forEach((s, i) => s.classList.toggle("is-active", i === activeSlideIdx));
+        bars.forEach((b, i) => {
+          b.classList.toggle("active", i === activeSlideIdx);
+          b.classList.toggle("done", i < activeSlideIdx);
+        });
+      };
+
+      let raf = 0;
+      deck.addEventListener("scroll", () => {
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          const w = deck.clientWidth || 1;
+          setActive(Math.round(deck.scrollLeft / w));
+        });
+      }, { passive: true });
+
+      bars.forEach(b => b.addEventListener("click", () => {
+        const i = Number(b.dataset.slide);
+        deck.scrollTo({ left: i * deck.clientWidth, behavior: "smooth" });
+      }));
+      const prev = $("deckPrev");
+      const next = $("deckNext");
+      if (prev) prev.addEventListener("click", e => {
+        e.stopPropagation();
+        deck.scrollTo({ left: Math.max(0, activeSlideIdx - 1) * deck.clientWidth, behavior: "smooth" });
+      });
+      if (next) next.addEventListener("click", e => {
+        e.stopPropagation();
+        deck.scrollTo({ left: Math.min(slides.length - 1, activeSlideIdx + 1) * deck.clientWidth, behavior: "smooth" });
+      });
+      setActive(0);
     }
 
     function renderBody() {
+      document.body.dataset.tab = activeTab;
       $("tabTitle").textContent = TAB_TITLES[activeTab];
-      document.querySelectorAll(".tab-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.tab === activeTab);
-      });
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === activeTab));
+      cardRegistry.clear();
+      if (graphObserver) { graphObserver.disconnect(); graphObserver = null; }
+
       if (!payload) {
         $("tabBody").innerHTML = `<p class="empty">Нет загруженных данных.</p>`;
         return;
       }
 
-      const digest = payload.ai_digests ? payload.ai_digests[activeTab] : "";
+      const st = payload.structured || {};
       const tabs = payload.tabs || {};
-
       let html = "";
-      if (activeTab === "universities_exit") {
-        html += renderPageChecks(tabs.page_checks);
+
+      if (activeTab === "geopolitics") {
+        const g = st.geopolitics;
+        if (g && Array.isArray(g.cards) && g.cards.length) {
+          html += renderDeckView(g.cards, "geopolitics", g.brief_intro);
+        } else {
+          html += renderFallbackMarkdown(payload.ai_digests?.geopolitics);
+        }
+        html += renderRawList(tabs.geopolitics);
+      } else if (activeTab === "science") {
+        const s = st.science;
+        if (s && Array.isArray(s.cards) && s.cards.length) {
+          html += renderDeckView(s.cards, "science", `${s.cards.length} отобранных исследований без шума`);
+        } else {
+          html += renderFallbackMarkdown(payload.ai_digests?.science);
+        }
+        html += renderRawList(tabs.science);
+      } else if (activeTab === "universities_exit") {
+        html += renderUniTab(st.universities_exit, tabs);
+        html += renderRawList(tabs.universities_exit);
+      } else if (activeTab === "weekly") {
+        html += renderWeeklyTab(st.weekly, tabs);
       }
-      if (activeTab === "weekly") {
-        const days = tabs.weekly_days_collected ?? "—";
-        html += `<div class="status-banner">Окно накопленных данных для трендов: <strong>${escHtml(days)} из 7 дн.</strong></div>`;
-      }
-      html += `<div class="card md">${renderMarkdown(digest)}</div>`;
-      if (activeTab !== "weekly") {
-        html += renderRawList(tabs[activeTab]);
-      }
+
       $("tabBody").innerHTML = html;
+
+      // Привязка переключателя Слайды/Лента
+      document.querySelectorAll(".seg button[data-mode]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          viewModes[activeTab] = btn.dataset.mode;
+          try { localStorage.setItem(MODE_KEY, JSON.stringify(viewModes)); } catch {}
+          renderBody();
+        });
+      });
+
+      // Фильтры вузов
+      document.querySelectorAll(".chip[data-ufilter]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          uniFilter = btn.dataset.ufilter;
+          renderBody();
+        });
+      });
+
+      bindDeckControls();
+
+      if (activeTab === "weekly" && document.querySelector(".chain-card")) {
+        requestAnimationFrame(drawChainEdges);
+        if ("ResizeObserver" in window) {
+          graphObserver = new ResizeObserver(() => requestAnimationFrame(drawChainEdges));
+          graphObserver.observe($("tabBody"));
+        }
+      }
+    }
+
+    /* === BOTTOM SHEET & GLOSSARY === */
+    function openSheet(entry) {
+      const { kind, data, idx } = entry;
+      const img = safeImg(data.image_data);
+      let hero = "";
+      if (img) {
+        hero = `<div class="sheet-hero"><img src="${img}" alt="">${data.image_credit ? `<span class="sheet-credit">${esc(data.image_credit)}</span>` : ""}</div>`;
+      } else if (kind === "geopolitics" || kind === "science") {
+        hero = `<div class="sheet-hero" style="height:120px;">${coverArtHtml(idx || 0)}</div>`;
+      }
+
+      let body = hero;
+      if (kind === "geopolitics") {
+        body += `<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">${badge(data.category)}${badge(data.confidence)}${impDots(data.importance)}</div>`;
+        body += `<h2 class="sheet-title">${richText(data.title)}</h2>`;
+        body += `<p class="sheet-tldr">${richText(data.tldr)}</p>`;
+        if (Array.isArray(data.facts) && data.facts.length) {
+          body += `<div class="blk" style="--blk-c:var(--accent);"><div class="blk-title">Сухие факты</div><ul>${data.facts.map(f => `<li>${richText(f)}</li>`).join("")}</ul></div>`;
+        }
+        if (data.clash && data.clash.has_diff) {
+          body += `<div class="blk clash">
+            <div class="blk-title">Столкновение версий</div>
+            <p>${richText(data.clash.summary)}</p>
+            ${(data.clash.sides || []).map(s => `<div class="side-row"><div class="side-actor">${esc(s.actor)}</div><div class="side-claim">${richText(s.claim)}</div></div>`).join("")}
+          </div>`;
+        }
+        if (data.impact) {
+          body += `<div class="blk" style="--blk-c:var(--warn);"><div class="blk-title">Кому выгодно / для кого риск</div><p>${richText(data.impact)}</p></div>`;
+        }
+      } else if (kind === "science") {
+        body += `<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">${badge(data.field)}${badge(data.evidence)}${impDots(data.importance)}</div>`;
+        body += `<h2 class="sheet-title">${richText(data.title)}</h2>`;
+        body += `<p class="sheet-tldr">${richText(data.tldr)}</p>`;
+        if (data.mechanism) {
+          body += `<div class="blk" style="--blk-c:var(--teal);"><div class="blk-title">Как это работает</div><p>${richText(data.mechanism)}</p></div>`;
+        }
+        if (data.so_what) {
+          body += `<div class="blk" style="--blk-c:var(--warn);"><div class="blk-title">Практика и ограничения</div><p>${richText(data.so_what)}</p></div>`;
+        }
+      } else if (kind === "uni") {
+        body += `<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">${badge(data.tag)}${badge(data.section, "b-muted")}${impDots(data.importance)}</div>`;
+        body += `<h2 class="sheet-title">${richText(data.title)}</h2>`;
+        body += `<p class="sheet-tldr">${richText(data.tldr)}</p>`;
+        if (data.details) {
+          body += `<div class="blk" style="--blk-c:var(--violet);"><div class="blk-title">Подробности</div><p>${richText(data.details)}</p></div>`;
+        }
+        if (data.action) {
+          body += `<div class="blk" style="--blk-c:var(--ok);"><div class="blk-title">Что проверить / сделать</div><p>${richText(data.action)}</p></div>`;
+        }
+      } else if (kind === "node") {
+        body += `<div style="display:flex;gap:5px;flex-wrap:wrap;">${badge(data.theme || "СВЯЗЬ")}${data.horizon ? `<span class="badge b-muted">${esc(data.horizon)}</span>` : ""}</div>`;
+        body += `<h2 class="sheet-title">${richText(data.label)}</h2>`;
+        body += `<p class="sheet-tldr" style="color:var(--muted);font-size:13px;">Цепочка: ${esc(data.chainTitle || "")}</p>`;
+        body += `<div class="blk" style="--blk-c:var(--warn);"><div class="blk-title">Почему это важно</div><p>${richText(data.detail || "")}</p></div>`;
+      } else if (kind === "shift") {
+        body += `<div>${impDots(data.importance)}</div>`;
+        body += `<h2 class="sheet-title">${richText(data.title)}</h2>`;
+        body += `<div class="blk" style="--blk-c:var(--accent);"><div class="blk-title">Что поменялось</div><p>${richText(data.changed || "")}</p></div>`;
+        if (data.outlook) {
+          body += `<div class="blk" style="--blk-c:var(--warn);"><div class="blk-title">Горизонт месяцев</div><p>${richText(data.outlook)}</p></div>`;
+        }
+      }
+
+      body += renderSources(data.sources);
+      $("sheetScroll").innerHTML = body;
+      $("sheetScroll").scrollTop = 0;
+      $("sheetBackdrop").classList.add("open");
+      $("sheet").classList.add("open");
+      $("sheet").setAttribute("aria-hidden", "false");
+    }
+
+    function closeSheet() {
+      $("sheetBackdrop").classList.remove("open");
+      $("sheet").classList.remove("open");
+      $("sheet").style.transform = "";
+      $("sheet").setAttribute("aria-hidden", "true");
+    }
+
+    function openGlossary(termKey) {
+      const entry = glossaryMap.get(termKey);
+      if (!entry) return;
+      $("glossTerm").textContent = entry.term;
+      $("glossDef").textContent = entry.def;
+      $("glossPop").classList.add("open");
+    }
+    function closeGlossary() {
+      $("glossPop").classList.remove("open");
+    }
+
+    /* Swipe-down to dismiss sheet */
+    let dragStartY = 0;
+    let dragging = false;
+    $("sheetGrab").addEventListener("touchstart", e => {
+      dragStartY = e.touches[0].clientY;
+      dragging = true;
+      $("sheet").classList.add("dragging");
+    }, { passive: true });
+    $("sheetGrab").addEventListener("touchmove", e => {
+      if (!dragging) return;
+      const dy = Math.max(0, e.touches[0].clientY - dragStartY);
+      $("sheet").style.transform = `translateX(-50%) translateY(${dy}px)`;
+    }, { passive: true });
+    $("sheetGrab").addEventListener("touchend", e => {
+      if (!dragging) return;
+      dragging = false;
+      $("sheet").classList.remove("dragging");
+      const dy = e.changedTouches[0].clientY - dragStartY;
+      if (dy > 85) closeSheet();
+      else $("sheet").style.transform = "";
+    });
+
+    /* Global delegated taps */
+    document.addEventListener("click", e => {
+      const termBtn = e.target.closest("button.term");
+      if (termBtn) {
+        e.stopPropagation();
+        openGlossary(termBtn.dataset.term);
+        return;
+      }
+      if (!e.target.closest("#glossPop")) closeGlossary();
+
+      if (e.target.closest("a, input, select, summary, .deck-nav-btn, .deck-bar, .mini-close, .chip, .seg button")) return;
+      const cardEl = e.target.closest("[data-card]");
+      if (cardEl && cardRegistry.has(cardEl.dataset.card)) {
+        openSheet(cardRegistry.get(cardEl.dataset.card));
+      }
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") { closeGlossary(); closeSheet(); }
+    });
+    $("sheetBackdrop").addEventListener("click", closeSheet);
+    $("sheetClose").addEventListener("click", closeSheet);
+    $("glossClose").addEventListener("click", closeGlossary);
+
+    /* === STATUS & FETCH === */
+    function renderStatus() {
+      $("statusSlot").innerHTML = statusMsg
+        ? `<div class="status-banner ${statusMsg.type}">${esc(statusMsg.text)}</div>`
+        : "";
+    }
+
+    async function saveLatestCache(data) {
+      await idbSet("latest", data);
+      try { localStorage.removeItem(CACHE_KEY); } catch {}
     }
 
     async function fetchIssue(target = "latest", opts = {}) {
@@ -702,48 +1550,37 @@
         if (seq !== fetchSeq) return;
 
         lastCheckAt = Date.now();
-        if (statusMsg) {
-          statusMsg = null;
-          renderStatus();
-        }
+        if (statusMsg) { statusMsg = null; renderStatus(); }
 
         const nextKey = issueKey(data);
-        if (target === "latest") {
-          saveCache(data, nextKey);
-        }
+        if (target === "latest") await saveLatestCache(data);
 
         if (!payload || forceApply) {
           payload = data;
           currentKey = nextKey;
           pendingLatest = null;
-          hideUpdateBar();
+          $("updateBar").classList.add("hidden");
+          rebuildGlossary(payload);
           renderBody();
           setMeta(formatStamp(payload));
           return;
         }
-
         if (nextKey === currentKey) {
-          if (target === "latest") {
-            pendingLatest = null;
-            hideUpdateBar();
-          }
-          if (isManual) {
-            setMeta(`Без изменений · ${formatStamp(payload)}`, 2500);
-          } else {
-            setMeta(formatStamp(payload));
-          }
+          if (target === "latest") { pendingLatest = null; $("updateBar").classList.add("hidden"); }
+          setMeta(isManual ? `Без изменений · ${formatStamp(payload)}` : formatStamp(payload), isManual ? 2500 : 0);
           return;
         }
-
         if (target === "latest") {
           pendingLatest = data;
           setMeta(formatStamp(payload));
           if (nextKey !== dismissedKey) {
-            showUpdateBar(data);
+            $("updateSub").textContent = formatStamp(data);
+            $("updateBar").classList.remove("hidden");
           }
         } else {
           payload = data;
           currentKey = nextKey;
+          rebuildGlossary(payload);
           renderBody();
           setMeta(formatStamp(payload));
         }
@@ -762,9 +1599,8 @@
       $("contentView").classList.remove("hidden");
       $("bottomNav").classList.remove("hidden");
     }
-
     function showSetup(errText) {
-      hideUpdateBar();
+      $("updateBar").classList.add("hidden");
       $("topbar").classList.add("hidden");
       $("contentView").classList.add("hidden");
       $("bottomNav").classList.add("hidden");
@@ -784,20 +1620,21 @@
       pendingLatest = null;
       dismissedKey = "";
       statusMsg = null;
-      hideUpdateBar();
+      $("updateBar").classList.add("hidden");
       renderStatus();
+      rebuildGlossary(payload);
       renderBody();
       setMeta(formatStamp(payload));
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
-
     $("updateDismissBtn").addEventListener("click", () => {
       if (pendingLatest) dismissedKey = issueKey(pendingLatest);
-      hideUpdateBar();
+      $("updateBar").classList.add("hidden");
     });
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
+        closeGlossary();
         activeTab = btn.dataset.tab;
         window.scrollTo({ top: 0, behavior: "instant" });
         renderBody();
@@ -805,9 +1642,8 @@
     });
 
     $("dateSelect").addEventListener("change", async e => {
-      const target = e.target.value;
       try {
-        await fetchIssue(target, { forceApply: true, isManual: true });
+        await fetchIssue(e.target.value, { forceApply: true, isManual: true });
       } catch (err) {
         statusMsg = { type: "err", text: err.message };
         renderStatus();
@@ -815,10 +1651,9 @@
     });
 
     $("refreshBtn").addEventListener("click", async () => {
-      const target = $("dateSelect").value;
       try {
         await Promise.all([
-          fetchIssue(target, { forceApply: false, isManual: true }),
+          fetchIssue($("dateSelect").value, { forceApply: false, isManual: true }),
           loadArchiveDates()
         ]);
       } catch (err) {
@@ -829,14 +1664,11 @@
 
     document.addEventListener("visibilitychange", () => {
       if (
-        document.visibilityState !== "visible" ||
-        !cfg ||
+        document.visibilityState !== "visible" || !cfg ||
         $("dateSelect").value !== "latest" ||
         !$("settingsModal").classList.contains("hidden") ||
         Date.now() - lastCheckAt < AUTO_CHECK_MS
-      ) {
-        return;
-      }
+      ) return;
       Promise.all([
         fetchIssue("latest", { forceApply: false, isManual: false }),
         loadArchiveDates()
@@ -874,9 +1706,7 @@
       $("mToken").value = "";
       $("settingsModal").classList.remove("hidden");
     });
-
     $("mCloseBtn").addEventListener("click", () => $("settingsModal").classList.add("hidden"));
-
     $("mSaveBtn").addEventListener("click", async () => {
       const next = {
         owner: $("mOwner").value.trim(),
@@ -884,17 +1714,11 @@
         branch: $("mBranch").value.trim() || "main",
         token: $("mToken").value.trim() || cfg.token
       };
-      const repoChanged =
-        next.owner !== cfg.owner ||
-        next.repo !== cfg.repo ||
-        next.branch !== cfg.branch;
+      const repoChanged = next.owner !== cfg.owner || next.repo !== cfg.repo || next.branch !== cfg.branch;
       cfg = next;
       localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
       $("settingsModal").classList.add("hidden");
-      if (repoChanged) {
-        lastArchiveListKey = "";
-        $("dateSelect").value = "latest";
-      }
+      if (repoChanged) { lastArchiveListKey = ""; $("dateSelect").value = "latest"; }
       try {
         await Promise.all([
           fetchIssue($("dateSelect").value, { forceApply: repoChanged, isManual: true }),
@@ -905,22 +1729,12 @@
         renderStatus();
       }
     });
-
-    $("mLogoutBtn").addEventListener("click", () => {
+    $("mLogoutBtn").addEventListener("click", async () => {
       localStorage.removeItem(CFG_KEY);
       localStorage.removeItem(CACHE_KEY);
-      if (metaTimer) {
-        clearTimeout(metaTimer);
-        metaTimer = null;
-      }
-      cfg = null;
-      payload = null;
-      currentKey = "";
-      cachedKey = "";
-      pendingLatest = null;
-      dismissedKey = "";
-      lastArchiveListKey = "";
-      statusMsg = null;
+      await idbClear();
+      cfg = null; payload = null; currentKey = ""; pendingLatest = null;
+      dismissedKey = ""; lastArchiveListKey = ""; statusMsg = null;
       $("dateSelect").innerHTML = `<option value="latest">Свежий</option>`;
       $("settingsModal").classList.add("hidden");
       renderStatus();
@@ -928,25 +1742,35 @@
     });
 
     (async function init() {
-      if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      }
-      cfg = loadCfg();
-      if (!cfg) return showSetup();
-      showApp();
+      if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
       try {
-        const cached = localStorage.getItem(CACHE_KEY);
-        if (cached) {
-          payload = JSON.parse(cached);
-          currentKey = issueKey(payload);
-          cachedKey = currentKey;
-          renderBody();
-          setMeta(formatStamp(payload));
-        }
+        const m = localStorage.getItem(MODE_KEY);
+        if (m) viewModes = { ...viewModes, ...JSON.parse(m) };
       } catch {}
       try {
+        const raw = localStorage.getItem(CFG_KEY);
+        cfg = raw ? JSON.parse(raw) : null;
+      } catch { cfg = null; }
+      if (!cfg) return showSetup();
+
+      showApp();
+      let cached = await idbGet("latest");
+      if (!cached) {
+        try {
+          const legacy = localStorage.getItem(CACHE_KEY);
+          if (legacy) cached = JSON.parse(legacy);
+        } catch {}
+      }
+      if (cached) {
+        payload = cached;
+        currentKey = issueKey(payload);
+        rebuildGlossary(payload);
+        renderBody();
+        setMeta(formatStamp(payload));
+      }
+      try {
         await Promise.all([
-          fetchIssue("latest", { forceApply: false, isManual: false }),
+          fetchIssue("latest", { forceApply: !payload, isManual: false }),
           loadArchiveDates()
         ]);
       } catch (err) {
@@ -957,4 +1781,3 @@
   </script>
 </body>
 </html>
-
