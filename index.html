@@ -1008,8 +1008,8 @@
       const headers = {
         "Authorization": `Bearer ${token}`,
         "Accept": isRaw ? "application/vnd.github.raw+json" : "application/vnd.github+json"
-      };
-      const base = `[https://api.github.com/repos/$](https://api.github.com/repos/$){encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+      }; 
+      const base = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
       const reqPath = `${base}/contents/${path}?ref=${encodeURIComponent(branch)}`;
 
       let res = await fetch(reqPath, { cache: "no-store", headers });
