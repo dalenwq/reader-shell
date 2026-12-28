@@ -933,7 +933,7 @@
     }
 
     async function ghFetch(path, isRaw) {
-      const url = `[https://api.github.com/repos/$](https://api.github.com/repos/$){encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${path}?ref=${encodeURIComponent(cfg.branch || "main")}`;
+      const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${path}?ref=${encodeURIComponent(cfg.branch || "main")}`;
       const res = await fetch(url, {
         cache: "no-store",
         headers: {
@@ -948,6 +948,8 @@
         throw new Error(`Ошибка GitHub API: HTTP ${res.status}`);
       }
       return await res.json();
+    }
+
     }
 
     async function loadArchiveDates() {
