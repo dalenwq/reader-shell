@@ -47,13 +47,12 @@
       line-height: 1.5;
       overflow-x: hidden;
       padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 20px);
-      transition: background-color .35s ease;
     }
 
-    /* === TOPBAR === */
+    /* === TOPBAR & SEARCH === */
     .topbar {
       position: sticky; top: 0; z-index: 20;
-      background: rgba(6,8,13,.82);
+      background: rgba(6,8,13,.84);
       backdrop-filter: blur(16px) saturate(1.3);
       -webkit-backdrop-filter: blur(16px) saturate(1.3);
       border-bottom: 1px solid var(--line);
@@ -63,34 +62,52 @@
       display: flex; align-items: center; justify-content: space-between;
       gap: 8px; max-width: 820px; margin: 0 auto;
     }
-    .brand { font-size: 17px; font-weight: 800; letter-spacing: -.02em; }
-    .meta { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 175px; }
-    .actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .brand { font-size: 16.5px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .meta { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 155px; }
+    .actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
     select.date-sel {
       background: var(--surface); color: var(--text);
       border: 1px solid var(--line-strong); border-radius: 9px;
-      padding: 6px 8px; font-size: 12px; font-weight: 600; max-width: 116px;
+      padding: 6px 7px; font-size: 11.5px; font-weight: 600; max-width: 102px;
     }
     .icon-btn {
       background: var(--surface); color: var(--text);
       border: 1px solid var(--line-strong); border-radius: 9px;
-      width: 34px; height: 34px; display: grid; place-items: center;
-      cursor: pointer; transition: transform .15s var(--spring), background .2s;
+      width: 33px; height: 33px; display: grid; place-items: center;
+      cursor: pointer; transition: transform .15s var(--spring), background .2s, border-color .2s;
     }
     .icon-btn:active { transform: scale(.92); background: var(--surface-3); }
-    .icon-btn svg { width: 16px; height: 16px; }
+    .icon-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(78,161,255,.12); }
+    .icon-btn svg { width: 15px; height: 15px; }
     @keyframes spin { to { transform: rotate(360deg); } }
     .icon-btn.spinning svg { animation: spin .75s linear infinite; }
+
+    .search-bar {
+      max-width: 820px; margin: 9px auto 0;
+      display: flex; align-items: center; gap: 6px;
+      background: var(--surface); border: 1px solid var(--line-strong);
+      border-radius: 11px; padding: 4px 8px 4px 11px;
+    }
+    .search-bar:focus-within { border-color: var(--accent); }
+    .search-bar input {
+      flex: 1; background: transparent; border: 0; outline: 0;
+      color: var(--text); font-size: 13.5px; padding: 6px 0;
+    }
+    .search-bar input::placeholder { color: var(--muted); }
 
     main { max-width: 820px; margin: 0 auto; padding: 12px 14px 28px; }
     .hidden { display: none !important; }
 
-    /* === TOOLBAR (SLIDES | LIST & FILTERS) === */
+    /* === TOOLBAR === */
     .subbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      margin-bottom: 12px;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      margin-bottom: 10px;
     }
     .intro-line { font-size: 12.5px; color: var(--muted); flex: 1; min-width: 0; line-height: 1.35; }
+    .controls-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 10px; flex-wrap: wrap;
+    }
     .seg {
       display: inline-flex; padding: 3px; border-radius: 10px;
       background: var(--surface); border: 1px solid var(--line); flex-shrink: 0;
@@ -102,19 +119,75 @@
     }
     .seg button.active { background: var(--surface-3); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,.35); }
 
-    /* === KEYNOTE DECK === */
-    .deck-progress {
-      display: flex; gap: 5px; margin-bottom: 10px;
+    .clash-toggle {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 11px; border-radius: 10px;
+      background: var(--surface); border: 1px solid var(--line-strong);
+      color: var(--muted); font-size: 11.5px; font-weight: 750; cursor: pointer;
+      transition: all .2s var(--spring);
     }
+    .clash-toggle .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); opacity: .65; }
+    .clash-toggle.active {
+      background: rgba(255,93,93,.18); border-color: rgba(255,93,93,.58); color: #ffc1c1;
+    }
+    .clash-toggle.active .dot { opacity: 1; box-shadow: 0 0 8px var(--red); }
+
+    .unread-pill {
+      font-size: 11px; color: var(--muted); font-weight: 650;
+      padding: 4px 8px; border-radius: 8px; background: rgba(255,255,255,.04);
+      border: 1px solid var(--line);
+    }
+
+    /* === WORLD RADAR MAP === */
+    .map-card {
+      background: linear-gradient(180deg, rgba(16,24,38,.95), rgba(10,14,22,.96));
+      border: 1px solid var(--line-strong); border-radius: 18px;
+      padding: 10px 12px 10px; margin-bottom: 12px; overflow: hidden;
+    }
+    .map-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 6px;
+    }
+    .map-title {
+      display: flex; align-items: center; gap: 7px;
+      font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+    }
+    .map-live {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+    .map-active-label {
+      font-size: 11.5px; font-weight: 700; color: var(--text);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 55%;
+    }
+    .map-toggle-btn {
+      border: 1px solid var(--line); background: var(--surface-2); color: var(--muted);
+      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 7px; cursor: pointer;
+    }
+    .map-svg-wrap { position: relative; width: 100%; }
+    .world-svg { width: 100%; height: auto; display: block; border-radius: 11px; background: #070b12; }
+    .map-land { fill: #152033; stroke: #243654; stroke-width: .55; stroke-linejoin: round; }
+    .map-grid { stroke: rgba(255,255,255,.045); stroke-width: .4; }
+    .map-pin { cursor: pointer; }
+    .map-pin .pin-hit { fill: transparent; }
+    .map-pin .pin-core { transition: r .22s var(--spring); }
+    .map-pin .pin-ring { fill: none; stroke-width: 1; opacity: .75; transform-box: fill-box; transform-origin: center; }
+    @keyframes mapPulse {
+      0% { transform: scale(.8); opacity: .9; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+    .map-pin.is-active .pin-ring { animation: mapPulse 1.8s ease-out infinite; stroke-width: 1.3; }
+    .map-pin.is-active .pin-core { stroke: #fff; stroke-width: 1.2; }
+
+    /* === KEYNOTE DECK === */
+    .deck-progress { display: flex; gap: 5px; margin-bottom: 10px; }
     .deck-bar {
       flex: 1; height: 3px; border-radius: 99px;
-      background: rgba(255,255,255,.12); overflow: hidden;
-      cursor: pointer; border: 0; padding: 0;
+      background: rgba(255,255,255,.12); overflow: hidden; cursor: pointer; border: 0; padding: 0;
     }
     .deck-bar span {
       display: block; height: 100%; width: 0%;
-      background: var(--accent); border-radius: 99px;
-      transition: width .35s var(--spring);
+      background: var(--accent); border-radius: 99px; transition: width .35s var(--spring);
     }
     .deck-bar.done span, .deck-bar.active span { width: 100%; }
     .deck-bar.done span { opacity: .45; }
@@ -123,8 +196,7 @@
     .deck {
       display: flex; gap: 12px;
       overflow-x: auto; scroll-snap-type: x mandatory;
-      scroll-behavior: smooth;
-      scrollbar-width: none; -ms-overflow-style: none;
+      scroll-behavior: smooth; scrollbar-width: none; -ms-overflow-style: none;
       padding: 2px 0 8px;
     }
     .deck::-webkit-scrollbar { display: none; }
@@ -132,33 +204,28 @@
     .slide {
       flex: 0 0 100%; scroll-snap-align: center;
       position: relative; overflow: hidden;
-      min-height: clamp(430px, 66dvh, 570px);
-      border-radius: 22px;
-      background: var(--surface);
+      min-height: clamp(410px, 60dvh, 540px);
+      border-radius: 22px; background: var(--surface);
       border: 1px solid var(--line-strong);
       box-shadow: 0 18px 46px rgba(0,0,0,.5);
       display: flex; flex-direction: column; justify-content: flex-end;
-      cursor: pointer;
-      transition: transform .22s var(--spring);
+      cursor: pointer; transition: transform .22s var(--spring);
     }
     .slide:active { transform: scale(.985); }
     .slide.has-clash { border-color: rgba(255,93,93,.48); }
 
-    .slide-bg {
-      position: absolute; inset: 0; overflow: hidden;
-    }
+    .slide-bg { position: absolute; inset: 0; overflow: hidden; }
     .slide-bg img {
-      width: 100%; height: 100%; object-fit: cover; object-position: center 30%;
+      width: 100%; height: 100%; object-fit: cover; object-position: center 28%;
       transform: scale(1.07);
-      transition: transform 1.1s var(--spring), filter .5s ease;
-      filter: brightness(.72) contrast(1.06) saturate(1.08);
+      transition: transform 1.1s var(--spring);
+      filter: brightness(.7) contrast(1.06) saturate(1.08);
     }
     .slide.is-active .slide-bg img { transform: scale(1.0); }
 
     .cover-art {
       width: 100%; height: 100%; position: relative;
-      display: flex; align-items: flex-start; justify-content: flex-end;
-      padding: 22px;
+      display: flex; align-items: flex-start; justify-content: flex-end; padding: 22px;
       background:
         radial-gradient(circle at 82% 20%, var(--cover-a, rgba(78,161,255,.35)), transparent 54%),
         radial-gradient(circle at 15% 40%, var(--cover-b, rgba(45,212,191,.18)), transparent 50%),
@@ -183,9 +250,10 @@
       background: linear-gradient(
         180deg,
         rgba(6,8,13,.22) 0%,
-        rgba(6,8,13,.38) 38%,
-        rgba(6,8,13,.91) 70%,
-        rgba(6,8,13,.98) 100%
+        rgba(6,8,13,.36) 34%,
+        rgba(6,8,13,.93) 64%,
+        rgba(6,8,13,.995) 86%,
+        #06080d 100%
       );
     }
 
@@ -193,36 +261,27 @@
       position: absolute; top: 14px; left: 14px; right: 14px; z-index: 3;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .slide-content {
-      position: relative; z-index: 3;
-      padding: 18px 18px 16px;
-    }
+    .slide-content { position: relative; z-index: 3; padding: 18px 18px 16px; }
     .slide-anim {
       opacity: 0; transform: translateY(14px);
-      transition: opacity .38s var(--spring), transform .42s var(--spring);
+      transition: opacity .36s var(--spring), transform .4s var(--spring);
     }
     .slide.is-active .slide-anim { opacity: 1; transform: translateY(0); }
-    .slide.is-active .slide-anim:nth-child(2) { transition-delay: 55ms; }
-    .slide.is-active .slide-anim:nth-child(3) { transition-delay: 110ms; }
-    .slide.is-active .slide-anim:nth-child(4) { transition-delay: 165ms; }
-    .slide.is-active .slide-anim:nth-child(5) { transition-delay: 215ms; }
+    .slide.is-active .slide-anim:nth-child(2) { transition-delay: 50ms; }
+    .slide.is-active .slide-anim:nth-child(3) { transition-delay: 100ms; }
+    .slide.is-active .slide-anim:nth-child(4) { transition-delay: 150ms; }
+    .slide.is-active .slide-anim:nth-child(5) { transition-delay: 200ms; }
 
     .slide-title {
-      margin: 8px 0 8px;
-      font-size: clamp(22px, 5.6vw, 29px);
-      font-weight: 850; line-height: 1.13; letter-spacing: -.025em;
-      text-wrap: balance;
+      margin: 8px 0 8px; font-size: clamp(21px, 5.4vw, 28px);
+      font-weight: 850; line-height: 1.13; letter-spacing: -.025em; text-wrap: balance;
     }
-    .slide-tldr {
-      margin: 0 0 12px; font-size: 14.5px; color: #dbe5f3; line-height: 1.45;
-    }
+    .slide-tldr { margin: 0 0 11px; font-size: 14.2px; color: #dbe5f3; line-height: 1.44; }
     .clash-pill {
       display: inline-flex; align-items: center; gap: 6px;
-      padding: 6px 10px; border-radius: 10px; margin-bottom: 12px;
-      background: rgba(255,93,93,.16);
-      border: 1px solid rgba(255,93,93,.52);
-      color: #ffb8b8; font-size: 12px; font-weight: 700;
-      backdrop-filter: blur(8px);
+      padding: 6px 10px; border-radius: 10px; margin-bottom: 11px;
+      background: rgba(255,93,93,.18); border: 1px solid rgba(255,93,93,.56);
+      color: #ffbcbc; font-size: 12px; font-weight: 700; backdrop-filter: blur(8px);
     }
     .clash-pill::before {
       content: ""; width: 7px; height: 7px; border-radius: 50%;
@@ -230,43 +289,41 @@
     }
     .slide-foot {
       display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; padding-top: 10px;
-      border-top: 1px solid rgba(255,255,255,.1);
+      gap: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.1);
       font-size: 12px; color: var(--muted);
     }
     .open-cta {
       display: inline-flex; align-items: center; gap: 5px;
       padding: 7px 13px; border-radius: 99px;
-      background: rgba(255,255,255,.12);
-      border: 1px solid rgba(255,255,255,.22);
-      color: var(--text); font-weight: 700; font-size: 12.5px;
-      backdrop-filter: blur(8px);
+      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22);
+      color: var(--text); font-weight: 700; font-size: 12.5px; backdrop-filter: blur(8px);
     }
+    .read-check {
+      display: none; font-size: 11px; font-weight: 800; color: var(--ok);
+      padding: 2px 6px; border-radius: 6px; background: rgba(52,211,153,.14);
+      border: 1px solid rgba(52,211,153,.32);
+    }
+    .is-read .read-check { display: inline-flex; align-items: center; }
 
     .deck-nav-btn {
       display: none; position: absolute; top: 44%; z-index: 6;
       width: 38px; height: 38px; border-radius: 50%;
       background: rgba(10,14,22,.78); border: 1px solid var(--line-strong);
-      color: var(--text); cursor: pointer; place-items: center;
-      backdrop-filter: blur(8px);
+      color: var(--text); cursor: pointer; place-items: center; backdrop-filter: blur(8px);
     }
     @media (min-width: 680px) {
       .deck-nav-btn { display: grid; }
       .deck-prev { left: -16px; }
       .deck-next { right: -16px; }
     }
-    .deck-hint {
-      text-align: center; font-size: 11.5px; color: var(--muted);
-      margin-top: 6px;
-    }
+    .deck-hint { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 6px; }
 
     /* === BADGES & DOTS === */
     .badge {
       display: inline-flex; align-items: center; gap: 4px;
-      font-size: 10.5px; font-weight: 800; letter-spacing: .04em;
-      padding: 4px 8px; border-radius: 7px;
-      border: 1px solid transparent; text-transform: uppercase;
-      backdrop-filter: blur(8px);
+      font-size: 10px; font-weight: 800; letter-spacing: .04em;
+      padding: 3.5px 7.5px; border-radius: 7px;
+      border: 1px solid transparent; text-transform: uppercase; backdrop-filter: blur(8px);
     }
     .b-blue { background: rgba(78,161,255,.18); color: #9bcaff; border-color: rgba(78,161,255,.4); }
     .b-teal { background: rgba(45,212,191,.16); color: #7ff3e3; border-color: rgba(45,212,191,.38); }
@@ -281,52 +338,42 @@
     .imp-dots i.on { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
 
     /* === LIST CARDS === */
-    @keyframes riseIn {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    @keyframes riseIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
     .ecard {
       background: var(--surface); border: 1px solid var(--line);
       border-radius: 16px; padding: 13px; margin-bottom: 10px;
       display: flex; gap: 12px; align-items: stretch;
       cursor: pointer; position: relative; overflow: hidden;
-      animation: riseIn .36s var(--spring) both;
-      transition: transform .18s var(--spring), border-color .2s;
+      animation: riseIn .34s var(--spring) both;
+      transition: transform .18s var(--spring), opacity .2s;
     }
     .ecard:active { transform: scale(.985); }
+    .ecard.is-read { opacity: .76; }
     .ecard::before {
       content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3.5px;
       background: var(--stripe, var(--accent));
     }
     .ecard.has-clash { border-color: rgba(255,93,93,.38); --stripe: var(--red); }
-    .ecard-thumb {
-      width: 82px; min-height: 82px; border-radius: 11px; overflow: hidden;
-      flex-shrink: 0; background: var(--surface-2);
-    }
+    .ecard-thumb { width: 82px; min-height: 82px; border-radius: 11px; overflow: hidden; flex-shrink: 0; background: var(--surface-2); }
     .ecard-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .ecard-body { flex: 1; min-width: 0; padding-left: 4px; }
     .ecard-meta { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-bottom: 5px; }
     .ecard-title { font-size: 15.5px; font-weight: 800; line-height: 1.25; margin: 0 0 5px; letter-spacing: -.015em; }
     .ecard-tldr { font-size: 13px; color: #c4d0e2; margin: 0; line-height: 1.42; }
 
-    /* === FILTER CHIPS & DEADLINES (UNI TAB) === */
-    .chips {
-      display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
-      padding-bottom: 6px; margin-bottom: 8px;
-    }
+    /* === FILTER CHIPS, DEADLINES, MONITOR === */
+    .chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 6px; margin-bottom: 8px; }
     .chips::-webkit-scrollbar { display: none; }
     .chip {
       flex-shrink: 0; padding: 6px 11px; border-radius: 99px;
       border: 1px solid var(--line-strong); background: var(--surface);
       color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
-      transition: all .18s var(--spring);
     }
     .chip.active { background: var(--accent); color: #070a10; border-color: transparent; }
 
     .deadline-box {
       background: linear-gradient(135deg, rgba(167,139,250,.14), rgba(14,19,29,.95));
-      border: 1px solid rgba(167,139,250,.35);
-      border-radius: 15px; padding: 11px 13px; margin-bottom: 12px;
+      border: 1px solid rgba(167,139,250,.35); border-radius: 15px; padding: 11px 13px; margin-bottom: 12px;
     }
     .dl-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; padding: 5px 0; border-top: 1px solid rgba(255,255,255,.07); }
     .dl-row:first-of-type { border-top: 0; padding-top: 2px; }
@@ -338,8 +385,7 @@
     }
     details.monitor-box summary {
       cursor: pointer; list-style: none; display: flex;
-      justify-content: space-between; align-items: center;
-      font-size: 13px; font-weight: 700; color: var(--text);
+      justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700;
     }
     .mon-grid { display: grid; gap: 7px; margin-top: 10px; }
     .mon-item {
@@ -349,13 +395,29 @@
     }
     .mon-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
 
-    /* === WEEKLY SVG CAUSAL GRAPH === */
+    /* === WEEKLY PREDICTIONS & SVG GRAPH === */
     .week-head {
       background: linear-gradient(135deg, rgba(245,158,11,.16), rgba(14,19,29,.95));
       border: 1px solid rgba(245,158,11,.38); border-radius: 18px;
-      padding: 14px 16px; margin-bottom: 14px;
+      padding: 14px 16px; margin-bottom: 12px;
     }
     .week-head h2 { margin: 4px 0 0; font-size: 18px; line-height: 1.25; letter-spacing: -.02em; }
+
+    .bets-card {
+      background: var(--surface); border: 1px solid var(--line-strong);
+      border-radius: 18px; padding: 13px 14px; margin-bottom: 14px;
+    }
+    .bets-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .bets-score { display: flex; gap: 6px; flex-wrap: wrap; }
+    .bet-row {
+      padding: 9px 11px; border-radius: 12px; background: var(--surface-2);
+      border: 1px solid var(--line); margin-bottom: 7px;
+      border-left: 3px solid var(--bet-c, var(--warn));
+    }
+    .bet-row:last-child { margin-bottom: 0; }
+    .bet-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .bet-claim { font-size: 13.5px; font-weight: 700; line-height: 1.35; margin: 0 0 3px; }
+    .bet-sub { font-size: 12px; color: var(--muted); line-height: 1.38; margin: 0; }
 
     .chain-card {
       background: var(--surface); border: 1px solid var(--line-strong);
@@ -365,23 +427,14 @@
     .chain-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 12px; }
     .chain-title { font-size: 15.5px; font-weight: 800; margin: 0; letter-spacing: -.015em; }
     .chain-body { position: relative; padding: 4px 0 2px; }
-    .chain-svg {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      pointer-events: none; z-index: 1; overflow: visible;
-    }
-    .chain-nodes {
-      position: relative; z-index: 2;
-      display: flex; flex-direction: column; gap: 22px;
-    }
+    .chain-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: visible; }
+    .chain-nodes { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 22px; }
     .g-node {
-      width: min(82%, 340px); text-align: left;
-      padding: 10px 13px; border-radius: 14px;
-      background: var(--surface-2);
-      border: 1px solid var(--line-strong);
+      width: min(82%, 340px); text-align: left; padding: 10px 13px; border-radius: 14px;
+      background: var(--surface-2); border: 1px solid var(--line-strong);
       color: var(--text); cursor: pointer;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      box-shadow: 0 8px 22px rgba(0,0,0,.32);
-      transition: transform .18s var(--spring), border-color .2s;
+      box-shadow: 0 8px 22px rgba(0,0,0,.32); transition: transform .18s var(--spring);
     }
     .g-node:active { transform: scale(.97); }
     .g-node.pos-r { align-self: flex-end; }
@@ -392,33 +445,23 @@
     .g-kind { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
     .g-label { font-size: 13.5px; font-weight: 750; line-height: 1.25; }
     .g-arrow { font-size: 15px; color: var(--muted); flex-shrink: 0; }
-    .edge-path {
-      fill: none; stroke-width: 2.2; stroke-linecap: round;
-      transition: stroke-dashoffset .75s var(--spring);
-    }
+    .edge-path { fill: none; stroke-width: 2.2; stroke-linecap: round; transition: stroke-dashoffset .75s var(--spring); }
 
-    /* === GLOSSARY TERM HIGHLIGHT === */
+    /* === GLOSSARY, SHEET, MODAL === */
     button.term {
       appearance: none; -webkit-appearance: none;
-      background: rgba(78,161,255,.12); border: 0;
-      border-bottom: 1.5px dashed var(--accent);
-      border-radius: 4px 4px 0 0;
-      color: #cfe6ff; font: inherit; font-weight: 600;
+      background: rgba(78,161,255,.12); border: 0; border-bottom: 1.5px dashed var(--accent);
+      border-radius: 4px 4px 0 0; color: #cfe6ff; font: inherit; font-weight: 600;
       padding: 0 3px; cursor: pointer; line-height: inherit;
     }
-    button.term:active { background: rgba(78,161,255,.26); }
-
     .gloss-pop {
       position: fixed; left: 50%; transform: translateX(-50%) translateY(16px);
       bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px);
-      width: min(calc(100% - 24px), 520px);
-      z-index: 60; padding: 13px 15px; border-radius: 15px;
-      background: rgba(18,25,38,.96);
-      border: 1px solid var(--accent);
-      box-shadow: 0 18px 42px rgba(0,0,0,.65);
-      backdrop-filter: blur(16px);
-      opacity: 0; pointer-events: none;
-      transition: opacity .22s ease, transform .26s var(--spring);
+      width: min(calc(100% - 24px), 520px); z-index: 60;
+      padding: 13px 15px; border-radius: 15px;
+      background: rgba(18,25,38,.96); border: 1px solid var(--accent);
+      box-shadow: 0 18px 42px rgba(0,0,0,.65); backdrop-filter: blur(16px);
+      opacity: 0; pointer-events: none; transition: opacity .22s ease, transform .26s var(--spring);
     }
     .gloss-pop.open { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
     .gloss-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
@@ -427,16 +470,13 @@
     .mini-close {
       border: 0; background: rgba(255,255,255,.08); color: var(--text);
       width: 26px; height: 26px; border-radius: 50%; cursor: pointer; font-size: 16px;
-      display: grid; place-items: center;
+      display: grid; place-items: center; flex-shrink: 0;
     }
 
-    /* === BOTTOM SHEET DETAIL === */
     .sheet-backdrop {
-      position: fixed; inset: 0; z-index: 45;
-      background: rgba(0,0,0,.62);
+      position: fixed; inset: 0; z-index: 45; background: rgba(0,0,0,.62);
       backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px);
-      opacity: 0; pointer-events: none;
-      transition: opacity .26s ease;
+      opacity: 0; pointer-events: none; transition: opacity .26s ease;
     }
     .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
     .sheet {
@@ -444,35 +484,21 @@
       width: min(100%, 700px); max-height: 89dvh;
       transform: translateX(-50%) translateY(105%);
       transition: transform .34s var(--spring);
-      background: #0d121c;
-      border: 1px solid var(--line-strong); border-bottom: 0;
-      border-radius: 24px 24px 0 0;
-      box-shadow: 0 -20px 60px rgba(0,0,0,.7);
+      background: #0d121c; border: 1px solid var(--line-strong); border-bottom: 0;
+      border-radius: 24px 24px 0 0; box-shadow: 0 -20px 60px rgba(0,0,0,.7);
       display: flex; flex-direction: column; overflow: hidden;
     }
     .sheet.open { transform: translateX(-50%) translateY(0); }
     .sheet.dragging { transition: none; }
-    .sheet-grab {
-      display: flex; align-items: center; justify-content: center;
-      padding: 10px 14px 6px; position: relative; flex-shrink: 0;
-      cursor: grab;
-    }
+    .sheet-grab { display: flex; align-items: center; justify-content: center; padding: 10px 14px 6px; position: relative; flex-shrink: 0; cursor: grab; }
     .sheet-handle { width: 42px; height: 4px; border-radius: 99px; background: rgba(255,255,255,.22); }
     .sheet-x { position: absolute; right: 12px; top: 6px; }
-    .sheet-scroll {
-      overflow-y: auto; -webkit-overflow-scrolling: touch;
-      padding: 0 18px calc(28px + env(safe-area-inset-bottom));
-    }
-    .sheet-hero {
-      position: relative; border-radius: 16px; overflow: hidden;
-      height: 196px; margin: 4px 0 14px; border: 1px solid var(--line);
-    }
+    .sheet-scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 18px calc(28px + env(safe-area-inset-bottom)); }
+    .sheet-hero { position: relative; border-radius: 16px; overflow: hidden; height: 196px; margin: 4px 0 14px; border: 1px solid var(--line); }
     .sheet-hero img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; }
     .sheet-credit {
-      position: absolute; right: 8px; bottom: 8px;
-      font-size: 10.5px; font-weight: 700; color: #eef3fb;
-      padding: 3px 8px; border-radius: 99px;
-      background: rgba(6,8,13,.72); backdrop-filter: blur(6px);
+      position: absolute; right: 8px; bottom: 8px; font-size: 10.5px; font-weight: 700;
+      color: #eef3fb; padding: 3px 8px; border-radius: 99px; background: rgba(6,8,13,.72); backdrop-filter: blur(6px);
     }
     .sheet-title { font-size: 22px; font-weight: 850; line-height: 1.18; margin: 8px 0 8px; letter-spacing: -.02em; }
     .sheet-tldr { font-size: 15px; color: #e2ebf8; margin: 0 0 14px; line-height: 1.48; }
@@ -482,11 +508,7 @@
       background: var(--surface); border: 1px solid var(--line);
       border-left: 3.5px solid var(--blk-c, var(--accent));
     }
-    .blk-title {
-      font-size: 10.5px; font-weight: 850; letter-spacing: .07em;
-      text-transform: uppercase; color: var(--blk-c, var(--accent));
-      margin: 0 0 6px;
-    }
+    .blk-title { font-size: 10.5px; font-weight: 850; letter-spacing: .07em; text-transform: uppercase; color: var(--blk-c, var(--accent)); margin: 0 0 6px; }
     .blk p { margin: 0; font-size: 14px; color: #d5dfef; line-height: 1.5; }
     .blk ul { margin: 0; padding-left: 17px; }
     .blk li { margin: 5px 0; font-size: 14px; color: #d5dfef; line-height: 1.46; }
@@ -495,107 +517,72 @@
       background: linear-gradient(135deg, rgba(255,93,93,.12), rgba(20,16,24,.95));
       border-color: rgba(255,93,93,.38);
     }
-    .side-row {
-      margin-top: 8px; padding: 9px 11px; border-radius: 10px;
-      background: rgba(0,0,0,.32); border: 1px solid rgba(255,255,255,.07);
-    }
+    .side-row { margin-top: 8px; padding: 9px 11px; border-radius: 10px; background: rgba(0,0,0,.32); border: 1px solid rgba(255,255,255,.07); }
     .side-actor { font-size: 11px; font-weight: 800; color: #ffb3b3; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
     .side-claim { font-size: 13.5px; color: #e8edf6; }
 
     .src-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
     .src-chip {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 7px 11px; border-radius: 10px;
+      display: inline-flex; align-items: center; gap: 5px; padding: 7px 11px; border-radius: 10px;
       background: var(--surface-2); border: 1px solid var(--line-strong);
-      color: var(--text); text-decoration: none; font-size: 12px; font-weight: 650;
-      max-width: 100%;
+      color: var(--text); text-decoration: none; font-size: 12px; font-weight: 650; max-width: 100%;
     }
     .src-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    /* === RAW ACCORDION & MARKDOWN FALLBACK === */
-    details.raw-box {
-      background: var(--surface); border: 1px solid var(--line);
-      border-radius: 15px; padding: 11px 13px; margin-top: 14px;
-    }
+    details.raw-box { background: var(--surface); border: 1px solid var(--line); border-radius: 15px; padding: 11px 13px; margin-top: 14px; }
     details.raw-box summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--muted); list-style: none; }
     .raw-item { display: block; padding: 9px 0; border-top: 1px solid var(--line); text-decoration: none; color: var(--text); }
     .raw-item:first-of-type { margin-top: 9px; }
     .raw-src { font-size: 11px; color: var(--accent); font-weight: 700; }
     .raw-title { font-size: 13px; line-height: 1.38; }
 
+    .sec-label { font-size: 11px; font-weight: 850; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 16px 2px 8px; }
     .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 15px; margin-bottom: 12px; }
     .md h3 { font-size: 15px; margin: 14px 0 8px; color: var(--accent); }
     .md p, .md li { font-size: 14px; color: #dbe3ec; }
     .md a { color: var(--accent); }
-    .status-banner {
-      padding: 10px 12px; border-radius: 11px; font-size: 13px;
-      margin-bottom: 12px; border: 1px solid var(--line); background: var(--surface-2);
-    }
+    .status-banner { padding: 10px 12px; border-radius: 11px; font-size: 13px; margin-bottom: 12px; border: 1px solid var(--line); background: var(--surface-2); }
     .status-banner.err { border-color: rgba(255,93,93,.48); color: #ffb5b5; background: rgba(255,93,93,.1); }
     .empty { color: var(--muted); font-size: 14px; text-align: center; padding: 24px 10px; }
 
-    /* === UPDATE BAR & BOTTOM NAV === */
     .update-bar {
       position: fixed; left: 50%; transform: translateX(-50%);
       bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px);
       z-index: 28; width: min(calc(100% - 24px), 520px);
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       padding: 9px 10px 9px 14px; border-radius: 13px;
-      background: #142238; border: 1px solid rgba(78,161,255,.55);
-      box-shadow: 0 12px 32px rgba(0,0,0,.6);
+      background: #142238; border: 1px solid rgba(78,161,255,.55); box-shadow: 0 12px 32px rgba(0,0,0,.6);
     }
     .update-text { font-size: 13px; font-weight: 700; line-height: 1.2; }
     .update-sub { display: block; font-size: 11px; font-weight: 500; color: var(--muted); margin-top: 2px; }
-    .update-btn {
-      border: 0; border-radius: 8px; padding: 7px 12px;
-      background: var(--accent); color: #070a10; font-size: 12.5px; font-weight: 800; cursor: pointer;
-    }
+    .update-btn { border: 0; border-radius: 8px; padding: 7px 12px; background: var(--accent); color: #070a10; font-size: 12.5px; font-weight: 800; cursor: pointer; }
 
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
       height: calc(var(--nav-h) + env(safe-area-inset-bottom));
       padding-bottom: env(safe-area-inset-bottom);
-      background: rgba(6,8,13,.9);
-      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      border-top: 1px solid var(--line);
-      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: rgba(6,8,13,.9); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, 1fr);
     }
     .tab-btn {
       background: none; border: 0; color: var(--muted);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 4px; font-size: 10.5px; font-weight: 700; cursor: pointer;
-      transition: color .2s, transform .15s var(--spring);
+      gap: 4px; font-size: 10.5px; font-weight: 700; cursor: pointer; transition: color .2s, transform .15s var(--spring);
     }
     .tab-btn:active { transform: scale(.92); }
     .tab-btn svg { width: 20px; height: 20px; }
     .tab-btn.active { color: var(--accent); }
 
-    /* === SETUP & SETTINGS === */
     .setup-wrap { max-width: 440px; margin: 28px auto; padding: 0 14px; }
     label { display: block; font-size: 12px; color: var(--muted); margin: 12px 0 4px; }
     input[type="text"], input[type="password"] {
       width: 100%; padding: 10px 12px; border-radius: 10px;
       border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); font-size: 14px;
     }
-    .btn {
-      width: 100%; margin-top: 16px; padding: 11px 14px;
-      border: 0; border-radius: 11px; background: var(--accent); color: #070a10;
-      font-weight: 800; font-size: 14px; cursor: pointer;
-    }
-    .btn-ghost {
-      width: 100%; margin-top: 8px; padding: 10px 14px;
-      border: 1px solid rgba(255,93,93,.35); border-radius: 11px;
-      background: transparent; color: var(--red); font-weight: 700; font-size: 13px; cursor: pointer;
-    }
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,.68);
-      backdrop-filter: blur(6px); z-index: 70;
-      display: grid; place-items: center; padding: 16px;
-    }
-    .modal {
-      width: 100%; max-width: 420px; background: var(--surface);
-      border: 1px solid var(--line-strong); border-radius: 18px; padding: 18px;
-    }
+    .btn { width: 100%; margin-top: 16px; padding: 11px 14px; border: 0; border-radius: 11px; background: var(--accent); color: #070a10; font-weight: 800; font-size: 14px; cursor: pointer; }
+    .btn-ghost { width: 100%; margin-top: 8px; padding: 10px 14px; border: 1px solid rgba(255,93,93,.35); border-radius: 11px; background: transparent; color: var(--red); font-weight: 700; font-size: 13px; cursor: pointer; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.68); backdrop-filter: blur(6px); z-index: 70; display: grid; place-items: center; padding: 16px; }
+    .modal { width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 18px; padding: 18px; }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
@@ -606,13 +593,16 @@
   <header id="topbar" class="topbar hidden">
     <div class="topbar-row">
       <div style="min-width:0;">
-        <div class="brand" id="tabTitle">Мир</div>
+        <div class="brand" id="tabTitle">Мир и конфликты</div>
         <div class="meta" id="updatedMeta">Загрузка…</div>
       </div>
       <div class="actions">
         <select id="dateSelect" class="date-sel" aria-label="Выбор даты">
           <option value="latest">Свежий</option>
         </select>
+        <button id="searchBtn" class="icon-btn" title="Поиск" aria-label="Поиск">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
         <button id="refreshBtn" class="icon-btn" title="Обновить" aria-label="Обновить">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
         </button>
@@ -620,6 +610,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
       </div>
+    </div>
+    <div id="searchWrap" class="search-bar hidden">
+      <input id="searchInput" type="search" autocomplete="off" placeholder="Поиск по всем разделам, вузам, терминам…">
+      <button id="searchClear" class="mini-close" aria-label="Закрыть поиск">×</button>
     </div>
   </header>
 
@@ -715,6 +709,8 @@
     const CFG_KEY = "reader_cfg_v1";
     const CACHE_KEY = "reader_cache_v1";
     const MODE_KEY = "reader_modes_v2";
+    const READ_KEY = "reader_read_v3";
+    const MAP_OPEN_KEY = "reader_map_open_v3";
     const IDB_NAME = "reader_store_v2";
     const AUTO_CHECK_MS = 60 * 1000;
 
@@ -730,6 +726,9 @@
       "ЦИФРА/ПРАВО": "b-violet",
       "ЭКОНОМИКА": "b-warn",
       "ТЕХНОЛОГИИ": "b-teal",
+      "НОВОЕ": "b-teal",
+      "РАЗВИТИЕ": "b-warn",
+      "ЭСКАЛАЦИЯ": "b-red",
       "БИОТЕХ": "b-ok",
       "ГЕНЕТИКА": "b-teal",
       "ОКЕАНОЛОГИЯ": "b-blue",
@@ -747,7 +746,11 @@
       "ШУМ": "b-muted",
       "ПОДТВЕРЖДЕНО": "b-ok",
       "ОДНА СТОРОНА": "b-warn",
-      "СПИН/СЛУХ": "b-red"
+      "СПИН/СЛУХ": "b-red",
+      "СБЫЛОСЬ": "b-ok",
+      "МИМО": "b-red",
+      "АКТИВЕН": "b-warn",
+      "В ПРОЦЕССЕ": "b-blue"
     };
     const COVER_PALETTE = [
       ["rgba(78,161,255,.36)", "rgba(45,212,191,.2)"],
@@ -755,6 +758,27 @@
       ["rgba(167,139,250,.36)", "rgba(78,161,255,.2)"],
       ["rgba(52,211,153,.32)", "rgba(78,161,255,.18)"],
       ["rgba(245,158,11,.32)", "rgba(255,93,93,.18)"]
+    ];
+
+    /* Упрощённые контуры материков (Equirectangular: x = lon + 180, y = 90 - lat) */
+    const WORLD_PATHS = [
+      "M14 25 L48 18 L92 22 L124 38 L108 50 L100 65 L90 62 L84 71 L96 80 L101 81 L93 77 L74 69 L65 58 L56 48 L45 32 L18 29 Z",
+      "M134 30 L127 17 L145 10 L162 15 L146 28 Z",
+      "M96 67 L106 70 L104 71 L96 69 Z",
+      "M102 81 L118 80 L145 96 L137 113 L126 124 L112 144 L107 135 L108 112 L99 95 Z",
+      "M171 53 L171 46 L178 42 L185 37 L190 33 L185 28 L205 19 L224 22 L240 22 L240 40 L226 44 L216 45 L209 48 L203 53 L196 50 L191 45 L184 47 L178 53 Z",
+      "M174 40 L175 33 L181 33 L181 40 Z",
+      "M170 56 L190 53 L212 59 L223 78 L231 79 L221 92 L215 114 L200 125 L193 112 L191 96 L188 86 L173 86 L163 76 L165 65 Z",
+      "M224 115 L229 103 L231 107 L227 116 Z",
+      "M207 50 L218 52 L226 44 L240 40 L240 22 L252 18 L280 14 L322 17 L356 24 L340 35 L330 40 L315 46 L309 55 L302 59 L294 68 L289 78 L283 88 L279 80 L269 68 L257 82 L247 65 L239 68 L224 77 L215 62 L216 54 Z",
+      "M310 58 L321 51 L325 46 L319 48 L315 56 Z",
+      "M300 68 L302 65 L301 65 Z",
+      "M276 85 L285 96 L283 97 L274 87 Z",
+      "M286 97 L296 98 L295 100 L285 99 Z",
+      "M290 89 L298 85 L297 93 L291 93 Z",
+      "M312 92 L330 99 L322 100 L310 95 Z",
+      "M294 112 L311 102 L322 101 L333 118 L327 128 L315 124 L295 124 Z",
+      "M347 136 L357 127 L354 125 L346 134 Z"
     ];
 
     let cfg = null;
@@ -765,7 +789,12 @@
     let lastArchiveListKey = "";
     let activeTab = "geopolitics";
     let uniFilter = "ALL";
+    let clashOnly = false;
+    let mapExpanded = true;
+    let searchOpen = false;
+    let searchQuery = "";
     let viewModes = { geopolitics: "deck", science: "deck" };
+    let readSet = new Set();
     let statusMsg = null;
     let fetchSeq = 0;
     let activeRequests = 0;
@@ -775,9 +804,38 @@
     let glossaryRegex = null;
     let cardRegistry = new Map();
     let activeSlideIdx = 0;
+    let currentDeckCards = [];
     let graphObserver = null;
 
     const $ = id => document.getElementById(id);
+
+    function vibe(ms = 9) {
+      try { if (navigator.vibrate) navigator.vibrate(ms); } catch {}
+    }
+
+    /* === READ MEMORY === */
+    function loadReadSet() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(READ_KEY) || "[]");
+        if (Array.isArray(arr)) readSet = new Set(arr);
+      } catch { readSet = new Set(); }
+    }
+    function cardReadKey(kind, c) {
+      return `${kind}:${String(c?.title || c?.label || "").trim().toLowerCase().slice(0, 64)}`;
+    }
+    function markRead(rkey) {
+      if (!rkey || readSet.has(rkey)) return;
+      readSet.add(rkey);
+      const arr = [...readSet].slice(-220);
+      readSet = new Set(arr);
+      try { localStorage.setItem(READ_KEY, JSON.stringify(arr)); } catch {}
+      document.querySelectorAll(`[data-rkey="${CSS.escape(rkey)}"]`).forEach(el => el.classList.add("is-read"));
+      const pill = $("unreadPill");
+      if (pill && currentDeckCards.length) {
+        const left = currentDeckCards.filter(c => !readSet.has(cardReadKey(activeTab, c))).length;
+        pill.textContent = left ? `Непрочитано: ${left}` : "Всё прочитано ✓";
+      }
+    }
 
     /* === SAFE INDEXEDDB === */
     function openDB() {
@@ -831,15 +889,9 @@
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
     }
-    function escRe(s) {
-      return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    }
-    function safeUrl(u) {
-      return /^https?:\/\//i.test(u || "") ? u : "#";
-    }
-    function safeImg(u) {
-      return /^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(u || "") ? u : "";
-    }
+    function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+    function safeUrl(u) { return /^https?:\/\//i.test(u || "") ? u : "#"; }
+    function safeImg(u) { return /^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(u || "") ? u : ""; }
 
     function rebuildGlossary(data) {
       glossaryMap = new Map();
@@ -861,9 +913,7 @@
       const pattern = terms.slice(0, 60).map(escRe).join("|");
       try {
         glossaryRegex = new RegExp(`(?<![\\p{L}\\p{N}_])(${pattern})(?![\\p{L}\\p{N}_])`, "giu");
-      } catch {
-        glossaryRegex = null;
-      }
+      } catch { glossaryRegex = null; }
     }
 
     function richText(raw) {
@@ -909,14 +959,12 @@
         </div>`;
     }
 
-    /* === ISSUE KEY & API === */
+    /* === ISSUE KEY & DIAGNOSTIC GITHUB API === */
     function issueKey(d) {
       if (!d) return "";
       return JSON.stringify([d.date, d.updated_utc, d.version || 1, d.ai_digests]);
     }
-    function formatStamp(d) {
-      return (d && (d.updated_utc || d.date)) || "";
-    }
+    function formatStamp(d) { return (d && (d.updated_utc || d.date)) || ""; }
     function setMeta(text, revertMs = 0) {
       if (metaTimer) { clearTimeout(metaTimer); metaTimer = null; }
       $("updatedMeta").textContent = text;
@@ -932,22 +980,72 @@
       $("refreshBtn").classList.toggle("spinning", activeRequests > 0);
     }
 
-    async function ghFetch(path, isRaw) {
-      const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${path}?ref=${encodeURIComponent(cfg.branch || "main")}`;
-      const res = await fetch(url, {
-        cache: "no-store",
-        headers: {
-          "Authorization": `Bearer ${cfg.token}`,
-          "Accept": isRaw ? "application/vnd.github.raw+json" : "application/vnd.github+json"
-        }
-      });
-      if (!res.ok) {
-        if (res.status === 401) throw new Error("Токен недействителен или истёк (401).");
-        if (res.status === 403) throw new Error("Нет доступа или лимит API (403).");
-        if (res.status === 404) throw new Error("Репозиторий или файл не найден (404).");
-        throw new Error(`Ошибка GitHub API: HTTP ${res.status}`);
+    function cleanCfgVal(v, isRepo = false) {
+      let s = String(v || "").trim().replace(/^\/+|\/+$/g, "");
+      if (isRepo) {
+        s = s.replace(/^https?:\/\/github\.com\/[^/]+\//i, "").replace(/\.git$/i, "");
+      } else {
+        s = s.replace(/^https?:\/\/github\.com\//i, "");
       }
-      return await res.json();
+      return s.trim();
+    }
+
+    async function readGhError(res) {
+      try {
+        const txt = await res.text();
+        try {
+          const j = JSON.parse(txt);
+          return j && j.message ? j.message : txt.slice(0, 140);
+        } catch { return txt.slice(0, 140); }
+      } catch { return ""; }
+    }
+
+    async function ghFetch(path, isRaw) {
+      const owner = cleanCfgVal(cfg.owner);
+      const repo = cleanCfgVal(cfg.repo, true);
+      const branch = String(cfg.branch || "").trim() || "main";
+      const token = String(cfg.token || "").trim();
+      const headers = {
+        "Authorization": `Bearer ${token}`,
+        "Accept": isRaw ? "application/vnd.github.raw+json" : "application/vnd.github+json"
+      };
+      const base = `[https://api.github.com/repos/$](https://api.github.com/repos/$){encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+      const reqPath = `${base}/contents/${path}?ref=${encodeURIComponent(branch)}`;
+
+      let res = await fetch(reqPath, { cache: "no-store", headers });
+      const usedUrl = `repos/${owner}/${repo}/contents/${path}?ref=${branch}`;
+
+      if (res.status === 404 && branch) {
+        const fallbackRes = await fetch(`${base}/contents/${path}`, { cache: "no-store", headers });
+        if (fallbackRes.ok) res = fallbackRes;
+      }
+
+      if (!res.ok) {
+        const msg = await readGhError(res);
+        if (res.status === 401) throw new Error(`401 (токен недействителен): ${msg || "проверь токен"}`);
+        if (res.status === 403) throw new Error(`403 (нет доступа или лимит API): ${msg}`);
+        if (res.status === 404) {
+          let diag = `404 по адресу ${usedUrl}`;
+          if (msg) diag += ` (${msg})`;
+          try {
+            const repoCheck = await fetch(base, {
+              cache: "no-store",
+              headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github+json" }
+            });
+            if (repoCheck.status === 404) {
+              diag += ". Репозиторий не виден токену — проверь логин/имя и права токена на Warchive.";
+            } else if (repoCheck.ok) {
+              const rj = await repoCheck.json();
+              diag += `. Репозиторий виден (ветка: ${rj.default_branch}), но файл ${path} не найден.`;
+            }
+          } catch {}
+          throw new Error(diag);
+        }
+        throw new Error(`HTTP ${res.status}: ${msg || "ошибка GitHub API"}`);
+      }
+
+      const rawText = await res.text();
+      return JSON.parse(rawText);
     }
 
     async function loadArchiveDates() {
@@ -966,7 +1064,75 @@
       } catch {}
     }
 
+    /* === WORLD MAP === */
+    function renderWorldMap(cards) {
+      const pins = cards
+        .map((c, idx) => ({ c, idx, lat: Number(c.lat), lon: Number(c.lon) }))
+        .filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lon) && Math.abs(p.lat) <= 82 && Math.abs(p.lon) <= 180);
+      if (!pins.length) return "";
+
+      const firstLabel = pins[0]?.c.region || pins[0]?.c.title || "";
+      const pinColor = c => {
+        if (c.clash?.has_diff || String(c.status || "").toUpperCase() === "ЭСКАЛАЦИЯ") return "#ff5d5d";
+        if (String(c.status || "").toUpperCase() === "РАЗВИТИЕ") return "#f59e0b";
+        return "#4ea1ff";
+      };
+
+      const gridLines = [30, 60, 90, 120, 150].map(y => `<line class="map-grid" x1="0" y1="${y}" x2="360" y2="${y}"/>`).join("") +
+        [60, 120, 180, 240, 300].map(x => `<line class="map-grid" x1="${x}" y1="10" x2="${x}" y2="160"/>`).join("");
+
+      const pinsMarkup = pins.map(({ c, idx, lat, lon }) => {
+        const x = (lon + 180).toFixed(1);
+        const y = (90 - lat).toFixed(1);
+        const col = pinColor(c);
+        const active = idx === activeSlideIdx ? "is-active" : "";
+        return `
+          <g class="map-pin ${active}" data-pin-idx="${idx}" transform="translate(${x},${y})">
+            <circle class="pin-hit" r="11"/>
+            <circle class="pin-ring" r="5" stroke="${col}"/>
+            <circle class="pin-core" r="${idx === activeSlideIdx ? 3.8 : 2.9}" fill="${col}"/>
+          </g>`;
+      }).join("");
+
+      return `
+        <div class="map-card">
+          <div class="map-head">
+            <div class="map-title"><span class="map-live"></span>Карта точек (${pins.length})</div>
+            <div id="mapActiveLabel" class="map-active-label">${esc(firstLabel)}</div>
+            <button type="button" id="mapToggleBtn" class="map-toggle-btn">${mapExpanded ? "Скрыть" : "Показать"}</button>
+          </div>
+          <div id="mapSvgWrap" class="map-svg-wrap ${mapExpanded ? "" : "hidden"}">
+            <svg class="world-svg" viewBox="0 10 360 146" role="img" aria-label="Карта событий">
+              ${gridLines}
+              ${WORLD_PATHS.map(d => `<path class="map-land" d="${d}"/>`).join("")}
+              ${pinsMarkup}
+            </svg>
+          </div>
+        </div>`;
+    }
+
+    function syncMapHighlight(idx) {
+      const label = $("mapActiveLabel");
+      if (label && currentDeckCards[idx]) {
+        const c = currentDeckCards[idx];
+        label.textContent = c.region ? `${c.region} · ${c.title}` : c.title;
+      }
+      document.querySelectorAll(".map-pin").forEach(pin => {
+        const pIdx = Number(pin.dataset.pinIdx);
+        const on = pIdx === idx;
+        pin.classList.toggle("is-active", on);
+        const core = pin.querySelector(".pin-core");
+        if (core) core.setAttribute("r", on ? "3.8" : "2.9");
+      });
+    }
+
     /* === RENDERERS === */
+    function registerCard(key, kind, data, idx) {
+      const rkey = cardReadKey(kind, data);
+      cardRegistry.set(key, { kind, data, idx, rkey });
+      return { key, rkey };
+    }
+
     function renderRawList(items) {
       if (!Array.isArray(items) || !items.length) return "";
       const valid = items.filter(x => x.group !== "error" && x.title);
@@ -989,35 +1155,45 @@
 
     function renderFallbackMarkdown(md) {
       if (!md) return `<p class="empty">Раздел пока пуст.</p>`;
-      if (String(md).startsWith("Ошибка ИИ-анализа:")) {
-        return `<div class="status-banner err">${esc(md)}</div>`;
-      }
-      const lines = String(md).split(/\r?\n/);
-      const html = lines.map(l => {
+      if (String(md).startsWith("Ошибка ИИ-анализа:")) return `<div class="status-banner err">${esc(md)}</div>`;
+      const html = String(md).split(/\r?\n/).map(l => {
         const t = l.trim();
         if (!t) return "";
-        if (/^#{1,4}\s+/.test(t)) return `<h3>${esc(t.replace(/^#{1,4}\s+/, ""))}</h3>`;
-        if (/^[-*•]\s+/.test(t)) return `<p>• ${esc(t.replace(/^[-*•]\s+/, ""))}</p>`;
-        return `<p>${esc(t)}</p>`;
+        const formatted = esc(t).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        if (/^#{1,4}\s+/.test(t)) return `<h3>${formatted.replace(/^#{1,4}\s+/, "")}</h3>`;
+        if (/^[-*•]\s+/.test(t)) return `<p>• ${formatted.replace(/^[-*•]\s+/, "")}</p>`;
+        return `<p>${formatted}</p>`;
       }).join("");
       return `<div class="card md">${html}</div>`;
     }
 
-    function registerCard(key, kind, data, idx) {
-      cardRegistry.set(key, { kind, data, idx });
-      return key;
-    }
-
-    function renderDeckView(cards, kind, introText) {
+    function renderDeckView(allCards, kind, introText) {
       const mode = viewModes[kind] || "deck";
-      let html = `
-        <div class="subbar">
-          <div class="intro-line">${esc(introText || "")}</div>
-          <div class="seg">
-            <button data-mode="deck" class="${mode === "deck" ? "active" : ""}">Слайды</button>
-            <button data-mode="list" class="${mode === "list" ? "active" : ""}">Лента</button>
-          </div>
-        </div>`;
+      const isGeo = kind === "geopolitics";
+      const clashCount = isGeo ? allCards.filter(c => c.clash?.has_diff).length : 0;
+      const cards = (isGeo && clashOnly) ? allCards.filter(c => c.clash?.has_diff) : allCards;
+      currentDeckCards = cards;
+      activeSlideIdx = 0;
+
+      const unreadCount = cards.filter(c => !readSet.has(cardReadKey(kind, c))).length;
+
+      let html = introText ? `<div class="subbar"><div class="intro-line">${esc(introText)}</div></div>` : "";
+      html += `<div class="controls-row">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          ${isGeo ? `<button type="button" id="clashToggleBtn" class="clash-toggle ${clashOnly ? "active" : ""}"><span class="dot"></span>Расхождения (${clashCount})</button>` : ""}
+          <span id="unreadPill" class="unread-pill">${unreadCount ? `Непрочитано: ${unreadCount}` : "Всё прочитано ✓"}</span>
+        </div>
+        <div class="seg">
+          <button data-mode="deck" class="${mode === "deck" ? "active" : ""}">Слайды</button>
+          <button data-mode="list" class="${mode === "list" ? "active" : ""}">Лента</button>
+        </div>
+      </div>`;
+
+      if (!cards.length) {
+        return html + `<div class="card"><p class="empty">${clashOnly ? "В этом выпуске нет явных расхождений между источниками." : "Карточек пока нет."}</p></div>`;
+      }
+
+      if (isGeo) html += renderWorldMap(cards);
 
       if (mode === "deck") {
         html += `<div class="deck-progress" id="deckProgress">
@@ -1028,23 +1204,28 @@
           <button class="deck-nav-btn deck-next" id="deckNext" aria-label="Вперёд">›</button>
           <div class="deck" id="deck">
             ${cards.map((c, i) => {
-              const rkey = registerCard(`${kind}:${i}`, kind, c, i);
+              const { key, rkey } = registerCard(`${kind}:${i}`, kind, c, i);
               const img = safeImg(c.image_data);
-              const isClash = kind === "geopolitics" && c.clash && c.clash.has_diff;
-              const topBadge = kind === "geopolitics" ? badge(c.category) : badge(c.field);
-              const subBadge = kind === "geopolitics" ? badge(c.confidence) : badge(c.evidence);
+              const isClash = isGeo && c.clash?.has_diff;
+              const isRead = readSet.has(rkey);
+              const topBadge = isGeo ? badge(c.category) : badge(c.field);
+              const stBadge = isGeo && c.status ? badge(c.status) : "";
+              const subBadge = isGeo ? badge(c.confidence) : badge(c.evidence);
               return `
-                <article class="slide ${i === 0 ? "is-active" : ""} ${isClash ? "has-clash" : ""}" data-card="${rkey}">
+                <article class="slide ${i === 0 ? "is-active" : ""} ${isClash ? "has-clash" : ""} ${isRead ? "is-read" : ""}" data-card="${key}" data-rkey="${esc(rkey)}">
                   <div class="slide-bg">
                     ${img ? `<img src="${img}" alt="" loading="eager">` : coverArtHtml(i)}
                   </div>
                   <div class="slide-scrim"></div>
                   <div class="slide-top">
-                    <div style="display:flex;gap:5px;flex-wrap:wrap;">${topBadge}</div>
+                    <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">${topBadge}${stBadge}<span class="read-check">✓</span></div>
                     ${impDots(c.importance)}
                   </div>
                   <div class="slide-content">
-                    <div class="slide-anim">${subBadge}</div>
+                    <div class="slide-anim" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+                      ${subBadge}
+                      ${c.region ? `<span class="badge b-muted">${esc(c.region)}</span>` : ""}
+                    </div>
                     <h2 class="slide-title slide-anim">${richText(c.title)}</h2>
                     <p class="slide-tldr slide-anim">${richText(c.tldr)}</p>
                     ${isClash ? `<div class="clash-pill slide-anim">Столкновение версий · есть расхождения</div>` : ""}
@@ -1057,20 +1238,23 @@
             }).join("")}
           </div>
         </div>
-        <div class="deck-hint">Свайпай вбок · тап по карточке открывает разбор</div>`;
+        <div class="deck-hint">Свайпай вбок или жми точки на карте · тап открывает разбор</div>`;
       } else {
         html += cards.map((c, i) => {
-          const rkey = registerCard(`${kind}:${i}`, kind, c, i);
+          const { key, rkey } = registerCard(`${kind}:${i}`, kind, c, i);
           const img = safeImg(c.image_data);
-          const isClash = kind === "geopolitics" && c.clash && c.clash.has_diff;
+          const isClash = isGeo && c.clash?.has_diff;
+          const isRead = readSet.has(rkey);
           const stripe = kind === "science" ? "var(--teal)" : (isClash ? "var(--red)" : "var(--accent)");
           return `
-            <article class="ecard ${isClash ? "has-clash" : ""}" style="--stripe:${stripe};animation-delay:${i * 45}ms;" data-card="${rkey}">
+            <article class="ecard ${isClash ? "has-clash" : ""} ${isRead ? "is-read" : ""}" style="--stripe:${stripe};animation-delay:${i * 40}ms;" data-card="${key}" data-rkey="${esc(rkey)}">
               ${img ? `<div class="ecard-thumb"><img src="${img}" alt="" loading="lazy"></div>` : ""}
               <div class="ecard-body">
                 <div class="ecard-meta">
-                  ${kind === "geopolitics" ? badge(c.category) : badge(c.field)}
+                  ${isGeo ? badge(c.category) : badge(c.field)}
+                  ${isGeo && c.status ? badge(c.status) : ""}
                   ${isClash ? badge("РАСХОЖДЕНИЕ", "b-red") : ""}
+                  <span class="read-check">✓</span>
                   ${impDots(c.importance)}
                 </div>
                 <h3 class="ecard-title">${richText(c.title)}</h3>
@@ -1091,24 +1275,16 @@
       if (uni && Array.isArray(uni.deadlines) && uni.deadlines.length) {
         html += `<div class="deadline-box">
           <div style="font-size:10.5px;font-weight:850;letter-spacing:.07em;text-transform:uppercase;color:#cbb6ff;margin-bottom:4px;">Сроки и сигналы</div>
-          ${uni.deadlines.map(d => `
-            <div class="dl-row">
-              <span>${esc(d.label)}</span>
-              <span class="dl-when">${esc(d.when)}</span>
-            </div>`).join("")}
+          ${uni.deadlines.map(d => `<div class="dl-row"><span>${esc(d.label)}</span><span class="dl-when">${esc(d.when)}</span></div>`).join("")}
         </div>`;
       }
-
       if (checks.length) {
         const badgeSummary = changedCount
           ? `<span class="badge b-warn">ИЗМЕНЕНИЯ: ${changedCount}</span>`
           : (errCount ? `<span class="badge b-red">ОШИБОК: ${errCount}</span>` : `<span class="badge b-ok">БЕЗ ИЗМЕНЕНИЙ</span>`);
         html += `
           <details class="monitor-box" ${changedCount ? "open" : ""}>
-            <summary>
-              <span>Мониторинг страниц (${checks.length})</span>
-              ${badgeSummary}
-            </summary>
+            <summary><span>Мониторинг страниц (${checks.length})</span>${badgeSummary}</summary>
             <div class="mon-grid">
               ${checks.map(p => {
                 const s = String(p.status || "");
@@ -1133,9 +1309,7 @@
         ["ВУЗЫ МИРА", "Мир"],
         ["ВЫЕЗД И ВИЗЫ", "Визы"]
       ];
-      html += `<div class="chips">
-        ${filters.map(([k, lbl]) => `<button class="chip ${uniFilter === k ? "active" : ""}" data-ufilter="${k}">${lbl}</button>`).join("")}
-      </div>`;
+      html += `<div class="chips">${filters.map(([k, lbl]) => `<button class="chip ${uniFilter === k ? "active" : ""}" data-ufilter="${k}">${lbl}</button>`).join("")}</div>`;
 
       const filtered = uni.cards.filter(c => {
         if (uniFilter === "ALL") return true;
@@ -1146,21 +1320,17 @@
         return String(c.section || "").toUpperCase().includes(uniFilter) || String(c.tag || "").toUpperCase().includes(uniFilter);
       });
 
-      if (!filtered.length) {
-        return html + `<p class="empty">По этому фильтру новостей в текущем выпуске нет.</p>`;
-      }
+      if (!filtered.length) return html + `<p class="empty">По этому фильтру новостей в текущем выпуске нет.</p>`;
 
       html += filtered.map((c, i) => {
-        const rkey = registerCard(`uni:${i}`, "uni", c, i);
+        const { key, rkey } = registerCard(`uni:${i}`, "uni", c, i);
         const tag = String(c.tag || "").toUpperCase();
         const stripe = tag === "САНКЦИИ" ? "var(--red)" : (tag === "ПРИНЯТО" ? "var(--ok)" : (tag === "ВУЗЫ МИРА" ? "var(--violet)" : "var(--accent)"));
         return `
-          <article class="ecard" style="--stripe:${stripe};animation-delay:${i * 40}ms;" data-card="${rkey}">
+          <article class="ecard ${readSet.has(rkey) ? "is-read" : ""}" style="--stripe:${stripe};animation-delay:${i * 40}ms;" data-card="${key}" data-rkey="${esc(rkey)}">
             <div class="ecard-body">
               <div class="ecard-meta">
-                ${badge(c.tag)}
-                ${badge(c.section, "b-muted")}
-                ${impDots(c.importance)}
+                ${badge(c.tag)}${badge(c.section, "b-muted")}<span class="read-check">✓</span>${impDots(c.importance)}
               </div>
               <h3 class="ecard-title">${richText(c.title)}</h3>
               <p class="ecard-tldr">${richText(c.tldr)}</p>
@@ -1168,6 +1338,53 @@
           </article>`;
       }).join("");
       return html;
+    }
+
+    function renderPredictionsBoard(board) {
+      if (!board) return "";
+      const active = Array.isArray(board.active) ? board.active : [];
+      const resolved = Array.isArray(board.resolved) ? board.resolved : [];
+      if (!active.length && !resolved.length) return "";
+
+      const hits = resolved.filter(p => p.status === "СБЫЛОСЬ").length;
+      const misses = resolved.length - hits;
+
+      const rowHtml = p => {
+        const st = String(p.status || "АКТИВЕН").toUpperCase();
+        const col = st === "СБЫЛОСЬ" ? "var(--ok)" : (st === "МИМО" ? "var(--red)" : (st === "ШУМ" ? "var(--muted)" : "var(--warn)"));
+        return `
+          <div class="bet-row" style="--bet-c:${col};">
+            <div class="bet-head">
+              ${badge(st)}
+              <span style="font-size:11px;color:var(--muted);">${esc(p.created || "")}${p.horizon ? " · " + esc(p.horizon) : ""}</span>
+            </div>
+            <p class="bet-claim">${richText(p.claim)}</p>
+            ${p.verdict ? `<p class="bet-sub" style="color:#dbe5f3;">Вердикт: ${richText(p.verdict)}</p>` : ""}
+            ${!p.verdict && p.criteria ? `<p class="bet-sub">Критерий: ${esc(p.criteria)}</p>` : ""}
+          </div>`;
+      };
+
+      return `
+        <div class="bets-card">
+          <div class="bets-top">
+            <div style="font-size:11.5px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;color:#fcd279;">Проверка ставок</div>
+            <div class="bets-score">
+              ${hits ? `<span class="badge b-ok">СБЫЛОСЬ: ${hits}</span>` : ""}
+              ${misses ? `<span class="badge b-red">МИМО/ШУМ: ${misses}</span>` : ""}
+              <span class="badge b-warn">В РАБОТЕ: ${active.length}</span>
+            </div>
+          </div>
+          ${resolved.slice(0, 3).map(rowHtml).join("")}
+          ${active.slice(0, 3).map(rowHtml).join("")}
+          ${(active.length > 3 || resolved.length > 3) ? `
+            <details style="margin-top:8px;">
+              <summary style="cursor:pointer;font-size:12px;color:var(--muted);font-weight:700;">Показать все ставки (${active.length + resolved.length}) ▾</summary>
+              <div style="margin-top:8px;">
+                ${resolved.slice(3).map(rowHtml).join("")}
+                ${active.slice(3).map(rowHtml).join("")}
+              </div>
+            </details>` : ""}
+        </div>`;
     }
 
     function renderWeeklyTab(wk, tabs) {
@@ -1186,6 +1403,8 @@
           <h2>${richText(wk.headline || "Главные причинно-следственные цепочки")}</h2>
         </div>`;
 
+      html += renderPredictionsBoard(wk.predictions_board);
+
       (wk.chains || []).forEach((ch, ci) => {
         const nodes = Array.isArray(ch.nodes) ? ch.nodes : [];
         html += `
@@ -1203,11 +1422,11 @@
               <svg class="chain-svg" aria-hidden="true"></svg>
               <div class="chain-nodes">
                 ${nodes.map((n, ni) => {
-                  const rkey = registerCard(`node:${ci}:${ni}`, "node", { ...n, chainTitle: ch.title, theme: ch.theme, horizon: ch.horizon }, ni);
+                  const { key } = registerCard(`node:${ci}:${ni}`, "node", { ...n, chainTitle: ch.title, theme: ch.theme, horizon: ch.horizon }, ni);
                   const kind = (n.kind || (ni === 0 ? "trigger" : (ni === nodes.length - 1 ? "effect" : "reaction"))).toLowerCase();
                   const kindTxt = kind === "trigger" ? "Импульс" : (kind === "reaction" ? "Реакция" : "Эффект");
                   return `
-                    <button type="button" class="g-node k-${esc(kind)} ${ni % 2 === 1 ? "pos-r" : "pos-l"}" data-card="${rkey}">
+                    <button type="button" class="g-node k-${esc(kind)} ${ni % 2 === 1 ? "pos-r" : "pos-l"}" data-card="${key}">
                       <div>
                         <span class="g-kind">${kindTxt} · ${ni + 1}</span>
                         <span class="g-label">${esc(n.label)}</span>
@@ -1221,13 +1440,13 @@
       });
 
       if (Array.isArray(wk.shifts) && wk.shifts.length) {
-        html += `<div style="font-size:11px;font-weight:850;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:18px 2px 8px;">Системные сдвиги</div>`;
+        html += `<div class="sec-label">Системные сдвиги</div>`;
         html += wk.shifts.map((sh, i) => {
-          const rkey = registerCard(`shift:${i}`, "shift", sh, i);
+          const { key, rkey } = registerCard(`shift:${i}`, "shift", sh, i);
           return `
-            <article class="ecard" style="--stripe:var(--warn);animation-delay:${i * 45}ms;" data-card="${rkey}">
+            <article class="ecard ${readSet.has(rkey) ? "is-read" : ""}" style="--stripe:var(--warn);animation-delay:${i * 45}ms;" data-card="${key}" data-rkey="${esc(rkey)}">
               <div class="ecard-body">
-                <div class="ecard-meta">${impDots(sh.importance)}</div>
+                <div class="ecard-meta">${impDots(sh.importance)}<span class="read-check">✓</span></div>
                 <h3 class="ecard-title">${richText(sh.title)}</h3>
                 <p class="ecard-tldr">${richText(sh.changed)}</p>
               </div>
@@ -1237,13 +1456,94 @@
       return html;
     }
 
+    /* === CROSS-TAB SEARCH === */
+    function renderSearchResults(q) {
+      const needle = q.trim().toLowerCase();
+      const st = payload.structured || {};
+      const tabs = payload.tabs || {};
+      const cardHits = [];
+
+      const matchObj = (obj, fields) => fields.some(f => JSON.stringify(obj?.[f] || "").toLowerCase().includes(needle));
+
+      (st.geopolitics?.cards || []).forEach((c, i) => {
+        if (matchObj(c, ["title", "tldr", "region", "category", "facts", "clash", "impact", "delta"])) {
+          cardHits.push({ kind: "geopolitics", label: "МИР", stripe: c.clash?.has_diff ? "var(--red)" : "var(--accent)", c, i });
+        }
+      });
+      (st.science?.cards || []).forEach((c, i) => {
+        if (matchObj(c, ["title", "tldr", "field", "mechanism", "so_what"])) {
+          cardHits.push({ kind: "science", label: "НАУКА", stripe: "var(--teal)", c, i });
+        }
+      });
+      (st.universities_exit?.cards || []).forEach((c, i) => {
+        if (matchObj(c, ["title", "tldr", "details", "action", "section", "tag", "uni_focus"])) {
+          cardHits.push({ kind: "uni", label: "ВУЗЫ", stripe: "var(--violet)", c, i });
+        }
+      });
+      (st.weekly?.shifts || []).forEach((c, i) => {
+        if (matchObj(c, ["title", "changed", "outlook"])) {
+          cardHits.push({ kind: "shift", label: "НЕДЕЛЯ", stripe: "var(--warn)", c: { ...c, tldr: c.changed }, i });
+        }
+      });
+
+      const rawHits = [];
+      for (const sec of ["geopolitics", "science", "universities_exit"]) {
+        for (const it of (tabs[sec] || [])) {
+          if (it.group !== "error" && `${it.source} ${it.title} ${it.summary}`.toLowerCase().includes(needle)) {
+            rawHits.push(it);
+          }
+        }
+      }
+
+      const glossHits = [...glossaryMap.values()].filter(g => `${g.term} ${g.def}`.toLowerCase().includes(needle));
+
+      let html = `<div class="sec-label" style="margin-top:4px;">Поиск «${esc(q)}» · карточек: ${cardHits.length}, заголовков: ${rawHits.length}</div>`;
+      if (!cardHits.length && !rawHits.length && !glossHits.length) {
+        return html + `<div class="card"><p class="empty">Ничего не нашлось в текущем выпуске.</p></div>`;
+      }
+
+      if (glossHits.length) {
+        html += `<div class="card" style="padding:12px 14px;">
+          <div class="sec-label" style="margin:0 0 6px;">Термины</div>
+          ${glossHits.slice(0, 5).map(g => `<p style="margin:5px 0;font-size:13px;"><strong style="color:var(--accent);">${esc(g.term)}:</strong> ${esc(g.def)}</p>`).join("")}
+        </div>`;
+      }
+
+      html += cardHits.map((h, idx) => {
+        const { key, rkey } = registerCard(`search:${idx}`, h.kind, h.c, h.i);
+        return `
+          <article class="ecard ${readSet.has(rkey) ? "is-read" : ""}" style="--stripe:${h.stripe};" data-card="${key}" data-rkey="${esc(rkey)}">
+            <div class="ecard-body">
+              <div class="ecard-meta">
+                <span class="badge b-muted">${h.label}</span>
+                ${h.c.status ? badge(h.c.status) : ""}
+                ${h.c.tag ? badge(h.c.tag) : ""}
+              </div>
+              <h3 class="ecard-title">${richText(h.c.title)}</h3>
+              <p class="ecard-tldr">${richText(h.c.tldr || "")}</p>
+            </div>
+          </article>`;
+      }).join("");
+
+      if (rawHits.length) {
+        html += `<div class="sec-label">Сырые первоисточники (${rawHits.length})</div><div class="card" style="padding:4px 14px;">
+          ${rawHits.slice(0, 20).map(x => `
+            <a class="raw-item" href="${safeUrl(x.link)}" target="_blank" rel="noopener noreferrer">
+              <div class="raw-src">${esc(x.source)}</div>
+              <div class="raw-title">${esc(x.title)}</div>
+            </a>`).join("")}
+        </div>`;
+      }
+      return html;
+    }
+
+    /* === SVG GRAPH EDGES & DECK CONTROLS === */
     function drawChainEdges() {
       document.querySelectorAll(".chain-card").forEach(card => {
         const body = card.querySelector(".chain-body");
         const svg = card.querySelector(".chain-svg");
         const nodes = [...card.querySelectorAll(".g-node")];
         if (!body || !svg || nodes.length < 2) return;
-
         const br = body.getBoundingClientRect();
         if (!br.width || !br.height) return;
         svg.setAttribute("viewBox", `0 0 ${br.width} ${br.height}`);
@@ -1266,7 +1566,7 @@
           const col = colors[i % colors.length];
           const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${x1.toFixed(1)} ${(y1 + dy).toFixed(1)}, ${x2.toFixed(1)} ${(y2 - dy).toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
           markup += `<circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="3.5" fill="${col}"/>`;
-          markup += `<path class="edge-path" data-idx="${i}" d="${d}" stroke="${col}" marker-end="url(#arr-${id}-${i})"/>`;
+          markup += `<path class="edge-path" d="${d}" stroke="${col}" marker-end="url(#arr-${id}-${i})"/>`;
         });
 
         svg.innerHTML = markup;
@@ -1285,13 +1585,16 @@
       const slides = [...deck.querySelectorAll(".slide")];
       const bars = [...document.querySelectorAll("#deckProgress .deck-bar")];
 
-      const setActive = idx => {
-        activeSlideIdx = Math.max(0, Math.min(slides.length - 1, idx));
+      const setActive = (idx, vibrateOnChange = false) => {
+        const next = Math.max(0, Math.min(slides.length - 1, idx));
+        if (vibrateOnChange && next !== activeSlideIdx) vibe(7);
+        activeSlideIdx = next;
         slides.forEach((s, i) => s.classList.toggle("is-active", i === activeSlideIdx));
         bars.forEach((b, i) => {
           b.classList.toggle("active", i === activeSlideIdx);
           b.classList.toggle("done", i < activeSlideIdx);
         });
+        syncMapHighlight(activeSlideIdx);
       };
 
       let raf = 0;
@@ -1300,7 +1603,7 @@
         raf = requestAnimationFrame(() => {
           raf = 0;
           const w = deck.clientWidth || 1;
-          setActive(Math.round(deck.scrollLeft / w));
+          setActive(Math.round(deck.scrollLeft / w), true);
         });
       }, { passive: true });
 
@@ -1318,7 +1621,7 @@
         e.stopPropagation();
         deck.scrollTo({ left: Math.min(slides.length - 1, activeSlideIdx + 1) * deck.clientWidth, behavior: "smooth" });
       });
-      setActive(0);
+      setActive(0, false);
     }
 
     function renderBody() {
@@ -1326,10 +1629,16 @@
       $("tabTitle").textContent = TAB_TITLES[activeTab];
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === activeTab));
       cardRegistry.clear();
+      currentDeckCards = [];
       if (graphObserver) { graphObserver.disconnect(); graphObserver = null; }
 
       if (!payload) {
         $("tabBody").innerHTML = `<p class="empty">Нет загруженных данных.</p>`;
+        return;
+      }
+
+      if (searchQuery.trim().length > 0) {
+        $("tabBody").innerHTML = renderSearchResults(searchQuery);
         return;
       }
 
@@ -1362,18 +1671,37 @@
 
       $("tabBody").innerHTML = html;
 
-      // Привязка переключателя Слайды/Лента
       document.querySelectorAll(".seg button[data-mode]").forEach(btn => {
         btn.addEventListener("click", () => {
+          vibe(8);
           viewModes[activeTab] = btn.dataset.mode;
           try { localStorage.setItem(MODE_KEY, JSON.stringify(viewModes)); } catch {}
           renderBody();
         });
       });
 
-      // Фильтры вузов
+      const clashBtn = $("clashToggleBtn");
+      if (clashBtn) {
+        clashBtn.addEventListener("click", () => {
+          vibe(10);
+          clashOnly = !clashOnly;
+          renderBody();
+        });
+      }
+
+      const mapBtn = $("mapToggleBtn");
+      if (mapBtn) {
+        mapBtn.addEventListener("click", () => {
+          mapExpanded = !mapExpanded;
+          try { localStorage.setItem(MAP_OPEN_KEY, mapExpanded ? "1" : "0"); } catch {}
+          $("mapSvgWrap")?.classList.toggle("hidden", !mapExpanded);
+          mapBtn.textContent = mapExpanded ? "Скрыть" : "Показать";
+        });
+      }
+
       document.querySelectorAll(".chip[data-ufilter]").forEach(btn => {
         btn.addEventListener("click", () => {
+          vibe(8);
           uniFilter = btn.dataset.ufilter;
           renderBody();
         });
@@ -1392,20 +1720,25 @@
 
     /* === BOTTOM SHEET & GLOSSARY === */
     function openSheet(entry) {
+      vibe(10);
+      if (entry.rkey) markRead(entry.rkey);
       const { kind, data, idx } = entry;
       const img = safeImg(data.image_data);
       let hero = "";
       if (img) {
         hero = `<div class="sheet-hero"><img src="${img}" alt="">${data.image_credit ? `<span class="sheet-credit">${esc(data.image_credit)}</span>` : ""}</div>`;
       } else if (kind === "geopolitics" || kind === "science") {
-        hero = `<div class="sheet-hero" style="height:120px;">${coverArtHtml(idx || 0)}</div>`;
+        hero = `<div class="sheet-hero" style="height:115px;">${coverArtHtml(idx || 0)}</div>`;
       }
 
       let body = hero;
       if (kind === "geopolitics") {
-        body += `<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">${badge(data.category)}${badge(data.confidence)}${impDots(data.importance)}</div>`;
+        body += `<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">${badge(data.category)}${data.status ? badge(data.status) : ""}${badge(data.confidence)}${data.region ? `<span class="badge b-muted">${esc(data.region)}</span>` : ""}${impDots(data.importance)}</div>`;
         body += `<h2 class="sheet-title">${richText(data.title)}</h2>`;
         body += `<p class="sheet-tldr">${richText(data.tldr)}</p>`;
+        if (data.delta) {
+          body += `<div class="blk" style="--blk-c:var(--teal);"><div class="blk-title">Что сдвинулось с прошлого выпуска</div><p>${richText(data.delta)}</p></div>`;
+        }
         if (Array.isArray(data.facts) && data.facts.length) {
           body += `<div class="blk" style="--blk-c:var(--accent);"><div class="blk-title">Сухие факты</div><ul>${data.facts.map(f => `<li>${richText(f)}</li>`).join("")}</ul></div>`;
         }
@@ -1423,22 +1756,14 @@
         body += `<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">${badge(data.field)}${badge(data.evidence)}${impDots(data.importance)}</div>`;
         body += `<h2 class="sheet-title">${richText(data.title)}</h2>`;
         body += `<p class="sheet-tldr">${richText(data.tldr)}</p>`;
-        if (data.mechanism) {
-          body += `<div class="blk" style="--blk-c:var(--teal);"><div class="blk-title">Как это работает</div><p>${richText(data.mechanism)}</p></div>`;
-        }
-        if (data.so_what) {
-          body += `<div class="blk" style="--blk-c:var(--warn);"><div class="blk-title">Практика и ограничения</div><p>${richText(data.so_what)}</p></div>`;
-        }
+        if (data.mechanism) body += `<div class="blk" style="--blk-c:var(--teal);"><div class="blk-title">Как это работает</div><p>${richText(data.mechanism)}</p></div>`;
+        if (data.so_what) body += `<div class="blk" style="--blk-c:var(--warn);"><div class="blk-title">Практика и ограничения</div><p>${richText(data.so_what)}</p></div>`;
       } else if (kind === "uni") {
         body += `<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">${badge(data.tag)}${badge(data.section, "b-muted")}${impDots(data.importance)}</div>`;
         body += `<h2 class="sheet-title">${richText(data.title)}</h2>`;
         body += `<p class="sheet-tldr">${richText(data.tldr)}</p>`;
-        if (data.details) {
-          body += `<div class="blk" style="--blk-c:var(--violet);"><div class="blk-title">Подробности</div><p>${richText(data.details)}</p></div>`;
-        }
-        if (data.action) {
-          body += `<div class="blk" style="--blk-c:var(--ok);"><div class="blk-title">Что проверить / сделать</div><p>${richText(data.action)}</p></div>`;
-        }
+        if (data.details) body += `<div class="blk" style="--blk-c:var(--violet);"><div class="blk-title">Подробности</div><p>${richText(data.details)}</p></div>`;
+        if (data.action) body += `<div class="blk" style="--blk-c:var(--ok);"><div class="blk-title">Что проверить / сделать</div><p>${richText(data.action)}</p></div>`;
       } else if (kind === "node") {
         body += `<div style="display:flex;gap:5px;flex-wrap:wrap;">${badge(data.theme || "СВЯЗЬ")}${data.horizon ? `<span class="badge b-muted">${esc(data.horizon)}</span>` : ""}</div>`;
         body += `<h2 class="sheet-title">${richText(data.label)}</h2>`;
@@ -1448,9 +1773,7 @@
         body += `<div>${impDots(data.importance)}</div>`;
         body += `<h2 class="sheet-title">${richText(data.title)}</h2>`;
         body += `<div class="blk" style="--blk-c:var(--accent);"><div class="blk-title">Что поменялось</div><p>${richText(data.changed || "")}</p></div>`;
-        if (data.outlook) {
-          body += `<div class="blk" style="--blk-c:var(--warn);"><div class="blk-title">Горизонт месяцев</div><p>${richText(data.outlook)}</p></div>`;
-        }
+        if (data.outlook) body += `<div class="blk" style="--blk-c:var(--warn);"><div class="blk-title">Горизонт месяцев</div><p>${richText(data.outlook)}</p></div>`;
       }
 
       body += renderSources(data.sources);
@@ -1471,13 +1794,12 @@
     function openGlossary(termKey) {
       const entry = glossaryMap.get(termKey);
       if (!entry) return;
+      vibe(8);
       $("glossTerm").textContent = entry.term;
       $("glossDef").textContent = entry.def;
       $("glossPop").classList.add("open");
     }
-    function closeGlossary() {
-      $("glossPop").classList.remove("open");
-    }
+    function closeGlossary() { $("glossPop").classList.remove("open"); }
 
     /* Swipe-down to dismiss sheet */
     let dragStartY = 0;
@@ -1501,7 +1823,7 @@
       else $("sheet").style.transform = "";
     });
 
-    /* Global delegated taps */
+    /* Global delegated taps (terms, map pins, cards) */
     document.addEventListener("click", e => {
       const termBtn = e.target.closest("button.term");
       if (termBtn) {
@@ -1511,18 +1833,58 @@
       }
       if (!e.target.closest("#glossPop")) closeGlossary();
 
-      if (e.target.closest("a, input, select, summary, .deck-nav-btn, .deck-bar, .mini-close, .chip, .seg button")) return;
+      const mapPin = e.target.closest(".map-pin");
+      if (mapPin) {
+        e.stopPropagation();
+        const idx = Number(mapPin.dataset.pinIdx);
+        const deck = $("deck");
+        if (deck) {
+          if (idx === activeSlideIdx && cardRegistry.has(`geopolitics:${idx}`)) {
+            openSheet(cardRegistry.get(`geopolitics:${idx}`));
+          } else {
+            vibe(9);
+            deck.scrollTo({ left: idx * deck.clientWidth, behavior: "smooth" });
+            syncMapHighlight(idx);
+          }
+        } else if (cardRegistry.has(`geopolitics:${idx}`)) {
+          openSheet(cardRegistry.get(`geopolitics:${idx}`));
+        }
+        return;
+      }
+
+      if (e.target.closest("a, input, select, summary, .deck-nav-btn, .deck-bar, .mini-close, .chip, .seg button, #clashToggleBtn, #mapToggleBtn")) return;
       const cardEl = e.target.closest("[data-card]");
       if (cardEl && cardRegistry.has(cardEl.dataset.card)) {
         openSheet(cardRegistry.get(cardEl.dataset.card));
       }
     });
+
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") { closeGlossary(); closeSheet(); }
     });
     $("sheetBackdrop").addEventListener("click", closeSheet);
     $("sheetClose").addEventListener("click", closeSheet);
     $("glossClose").addEventListener("click", closeGlossary);
+
+    /* Search UI */
+    function toggleSearch(force) {
+      searchOpen = typeof force === "boolean" ? force : !searchOpen;
+      $("searchWrap").classList.toggle("hidden", !searchOpen);
+      $("searchBtn").classList.toggle("active", searchOpen);
+      if (searchOpen) {
+        $("searchInput").focus();
+      } else {
+        searchQuery = "";
+        $("searchInput").value = "";
+        renderBody();
+      }
+    }
+    $("searchBtn").addEventListener("click", () => toggleSearch());
+    $("searchClear").addEventListener("click", () => toggleSearch(false));
+    $("searchInput").addEventListener("input", e => {
+      searchQuery = e.target.value;
+      renderBody();
+    });
 
     /* === STATUS & FETCH === */
     function renderStatus() {
@@ -1634,7 +1996,9 @@
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
+        vibe(7);
         closeGlossary();
+        if (searchOpen) toggleSearch(false);
         activeTab = btn.dataset.tab;
         window.scrollTo({ top: 0, behavior: "instant" });
         renderBody();
@@ -1684,9 +2048,7 @@
         branch: $("sBranch").value.trim() || "main",
         token: $("sToken").value.trim()
       };
-      if (!next.owner || !next.repo || !next.token) {
-        return showSetup("Заполни логин, репозиторий и токен.");
-      }
+      if (!next.owner || !next.repo || !next.token) return showSetup("Заполни логин, репозиторий и токен.");
       cfg = next;
       try {
         await fetchIssue("latest", { forceApply: true, isManual: true });
@@ -1732,9 +2094,10 @@
     $("mLogoutBtn").addEventListener("click", async () => {
       localStorage.removeItem(CFG_KEY);
       localStorage.removeItem(CACHE_KEY);
+      localStorage.removeItem(READ_KEY);
       await idbClear();
       cfg = null; payload = null; currentKey = ""; pendingLatest = null;
-      dismissedKey = ""; lastArchiveListKey = ""; statusMsg = null;
+      dismissedKey = ""; lastArchiveListKey = ""; statusMsg = null; readSet = new Set();
       $("dateSelect").innerHTML = `<option value="latest">Свежий</option>`;
       $("settingsModal").classList.add("hidden");
       renderStatus();
@@ -1743,9 +2106,12 @@
 
     (async function init() {
       if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+      loadReadSet();
       try {
         const m = localStorage.getItem(MODE_KEY);
         if (m) viewModes = { ...viewModes, ...JSON.parse(m) };
+        const mo = localStorage.getItem(MAP_OPEN_KEY);
+        if (mo === "0") mapExpanded = false;
       } catch {}
       try {
         const raw = localStorage.getItem(CFG_KEY);
