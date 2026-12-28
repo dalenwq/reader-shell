@@ -138,46 +138,149 @@
       border: 1px solid var(--line);
     }
 
-    /* === WORLD RADAR MAP === */
+    /* === OFFLINE POLITICAL WORLD MAP === */
     .map-card {
-      background: linear-gradient(180deg, rgba(16,24,38,.95), rgba(10,14,22,.96));
+      background: linear-gradient(180deg, rgba(16,24,38,.96), rgba(9,13,21,.98));
       border: 1px solid var(--line-strong); border-radius: 18px;
-      padding: 10px 12px 10px; margin-bottom: 12px; overflow: hidden;
+      padding: 10px 11px; margin-bottom: 12px; overflow: hidden;
+    }
+    .map-card.is-fullscreen {
+      position: fixed; inset: 0; z-index: 42; margin: 0; border-radius: 0; border: 0;
+      padding: calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+      display: flex; flex-direction: column;
+      background: #060910;
     }
     .map-head {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      margin-bottom: 6px;
+      margin-bottom: 4px; flex-shrink: 0;
     }
     .map-title {
-      display: flex; align-items: center; gap: 7px;
-      font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 850; letter-spacing: .06em; text-transform: uppercase;
+      color: var(--muted); white-space: nowrap; flex-shrink: 0;
     }
     .map-live {
       width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
       box-shadow: 0 0 8px var(--accent);
     }
-    .map-active-label {
-      font-size: 11.5px; font-weight: 700; color: var(--text);
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 55%;
-    }
+    .map-head-btns { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
     .map-toggle-btn {
-      border: 1px solid var(--line); background: var(--surface-2); color: var(--muted);
-      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 7px; cursor: pointer;
+      border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text);
+      font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 8px;
+      cursor: pointer; white-space: nowrap;
     }
-    .map-svg-wrap { position: relative; width: 100%; }
-    .world-svg { width: 100%; height: auto; display: block; border-radius: 11px; background: #070b12; }
-    .map-land { fill: #152033; stroke: #243654; stroke-width: .55; stroke-linejoin: round; }
-    .map-grid { stroke: rgba(255,255,255,.045); stroke-width: .4; }
+    .map-toggle-btn:active { transform: scale(.94); }
+    .map-sub-line {
+      font-size: 12px; font-weight: 650; color: #dbe5f3;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      margin-bottom: 7px; min-height: 18px; flex-shrink: 0;
+    }
+    .map-svg-wrap {
+      position: relative; width: 100%; border-radius: 12px;
+      overflow: hidden; background: #070c15;
+      border: 1px solid rgba(255,255,255,.07);
+    }
+    .map-card.is-fullscreen .map-svg-wrap {
+      flex: 1; display: flex; align-items: stretch;
+    }
+    .world-svg {
+      width: 100%; height: auto; display: block;
+      aspect-ratio: 1000 / 490;
+      touch-action: none; user-select: none; -webkit-user-select: none;
+      cursor: grab;
+    }
+    .world-svg:active { cursor: grabbing; }
+    .map-card.is-fullscreen .world-svg { height: 100%; aspect-ratio: auto; }
+
+    .map-grid { stroke: rgba(120,165,230,.07); stroke-width: .6; vector-effect: non-scaling-stroke; }
+    .m-country {
+      fill: #131f33; stroke: #2c4368; stroke-width: .75;
+      vector-effect: non-scaling-stroke;
+      transition: fill .22s ease, stroke .22s ease;
+    }
+    .m-country:hover { fill: #1a2a44; }
+    .m-country.is-hit { fill: rgba(78,161,255,.24); stroke: #63b0ff; stroke-width: 1.15; }
+    .m-country.is-picked { fill: rgba(45,212,191,.22); stroke: #2dd4bf; stroke-width: 1.1; }
+
+    .inv-scale { transform: scale(var(--inv, 1)); transform-origin: 0 0; }
+    .m-clabel {
+      font-size: 8.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+      fill: rgba(185,204,232,.56); text-anchor: middle; dominant-baseline: middle;
+      pointer-events: none; user-select: none;
+      paint-order: stroke; stroke: #070c15; stroke-width: 2.2px; stroke-linejoin: round;
+      transition: opacity .22s ease;
+    }
+    .m-clabel.t2, .m-clabel.t3 { opacity: 0; }
+    .world-svg.z2 .m-clabel.t2 { opacity: 1; }
+    .world-svg.z3 .m-clabel.t3 { opacity: 1; }
+
+    .m-city { opacity: 0; pointer-events: none; transition: opacity .22s ease; }
+    .world-svg.z-ct1 .m-city.ct1 { opacity: 1; }
+    .world-svg.z-ct2 .m-city.ct2 { opacity: 1; }
+    .m-city-dot { fill: #9fb5d6; stroke: #070c15; stroke-width: .8; }
+    .m-city-dot.cap { fill: #e2eeff; }
+    .m-city-txt {
+      font-size: 7.8px; font-weight: 600; fill: rgba(215,228,246,.82);
+      paint-order: stroke; stroke: #070c15; stroke-width: 2.2px; stroke-linejoin: round;
+    }
+
     .map-pin { cursor: pointer; }
     .map-pin .pin-hit { fill: transparent; }
-    .map-pin .pin-core { transition: r .22s var(--spring); }
-    .map-pin .pin-ring { fill: none; stroke-width: 1; opacity: .75; transform-box: fill-box; transform-origin: center; }
-    @keyframes mapPulse {
-      0% { transform: scale(.8); opacity: .9; }
-      100% { transform: scale(2.4); opacity: 0; }
+    .map-pin .pin-ring {
+      fill: none; stroke-width: 1.4; opacity: .82;
+      transform-box: fill-box; transform-origin: center;
     }
-    .map-pin.is-active .pin-ring { animation: mapPulse 1.8s ease-out infinite; stroke-width: 1.3; }
-    .map-pin.is-active .pin-core { stroke: #fff; stroke-width: 1.2; }
+    @keyframes mapPulse {
+      0% { transform: scale(.85); opacity: .95; }
+      100% { transform: scale(2.45); opacity: 0; }
+    }
+    .map-pin.is-active .pin-ring { animation: mapPulse 1.7s ease-out infinite; stroke-width: 1.7; }
+    .map-pin.is-active .pin-core { stroke: #fff; stroke-width: 1.8; }
+
+    .m-pin-tag {
+      opacity: 0; pointer-events: none; transition: opacity .2s ease;
+    }
+    .map-pin.is-active .m-pin-tag, .world-svg.z-pins .m-pin-tag { opacity: 1; }
+    .m-pin-tag rect {
+      fill: rgba(7,11,18,.88); stroke: rgba(255,255,255,.22); stroke-width: .9;
+    }
+    .map-pin.is-active .m-pin-tag rect { stroke: #fff; fill: rgba(11,17,28,.96); }
+    .m-pin-tag text {
+      font-size: 9.2px; font-weight: 800; fill: #f5f8ff; dominant-baseline: central;
+    }
+
+    .map-hud {
+      position: absolute; right: 8px; bottom: 8px; z-index: 4;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .map-hud button {
+      width: 30px; height: 30px; border-radius: 9px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(10,15,24,.84); color: var(--text);
+      font-size: 15px; font-weight: 800; line-height: 1;
+      display: grid; place-items: center; cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+    .map-hud button:active { transform: scale(.92); background: var(--surface-3); }
+    .map-zoom-badge {
+      position: absolute; left: 8px; bottom: 8px; z-index: 4;
+      font-size: 10px; font-weight: 800; color: var(--muted);
+      padding: 3px 7px; border-radius: 7px;
+      background: rgba(10,15,24,.78); border: 1px solid rgba(255,255,255,.1);
+      pointer-events: none;
+    }
+    .map-fs-bar {
+      display: none; margin-top: 10px; flex-shrink: 0;
+      padding: 10px 12px; border-radius: 14px;
+      background: var(--surface); border: 1px solid var(--line-strong);
+      align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .map-card.is-fullscreen .map-fs-bar { display: flex; }
+    .map-missing {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      text-align: center; padding: 14px; pointer-events: none;
+      font-size: 12px; color: var(--muted);
+    }
 
     /* === KEYNOTE DECK === */
     .deck-progress { display: flex; gap: 5px; margin-bottom: 10px; }
@@ -297,6 +400,7 @@
       padding: 7px 13px; border-radius: 99px;
       background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22);
       color: var(--text); font-weight: 700; font-size: 12.5px; backdrop-filter: blur(8px);
+      cursor: pointer; flex-shrink: 0;
     }
     .read-check {
       display: none; font-size: 11px; font-weight: 800; color: var(--ok);
@@ -714,6 +818,19 @@
     const IDB_NAME = "reader_store_v2";
     const AUTO_CHECK_MS = 60 * 1000;
 
+    const MAP_W = 1000, MAP_H = 490;
+    const millerRaw = lat => {
+      const c = Math.max(-58, Math.min(82, Number(lat) || 0));
+      return 1.25 * Math.log(Math.tan(Math.PI / 4 + 0.4 * (c * Math.PI / 180)));
+    };
+    const MILLER_MAX = millerRaw(82);
+    const MILLER_MIN = millerRaw(-58);
+    function projectLL(lon, lat) {
+      const x = ((Number(lon) + 180) / 360) * MAP_W;
+      const y = ((MILLER_MAX - millerRaw(lat)) / (MILLER_MAX - MILLER_MIN)) * MAP_H;
+      return [x, y];
+    }
+
     const TAB_TITLES = {
       geopolitics: "Мир и конфликты",
       science: "Наука",
@@ -760,29 +877,10 @@
       ["rgba(245,158,11,.32)", "rgba(255,93,93,.18)"]
     ];
 
-    /* Упрощённые контуры материков (Equirectangular: x = lon + 180, y = 90 - lat) */
-    const WORLD_PATHS = [
-      "M14 25 L48 18 L92 22 L124 38 L108 50 L100 65 L90 62 L84 71 L96 80 L101 81 L93 77 L74 69 L65 58 L56 48 L45 32 L18 29 Z",
-      "M134 30 L127 17 L145 10 L162 15 L146 28 Z",
-      "M96 67 L106 70 L104 71 L96 69 Z",
-      "M102 81 L118 80 L145 96 L137 113 L126 124 L112 144 L107 135 L108 112 L99 95 Z",
-      "M171 53 L171 46 L178 42 L185 37 L190 33 L185 28 L205 19 L224 22 L240 22 L240 40 L226 44 L216 45 L209 48 L203 53 L196 50 L191 45 L184 47 L178 53 Z",
-      "M174 40 L175 33 L181 33 L181 40 Z",
-      "M170 56 L190 53 L212 59 L223 78 L231 79 L221 92 L215 114 L200 125 L193 112 L191 96 L188 86 L173 86 L163 76 L165 65 Z",
-      "M224 115 L229 103 L231 107 L227 116 Z",
-      "M207 50 L218 52 L226 44 L240 40 L240 22 L252 18 L280 14 L322 17 L356 24 L340 35 L330 40 L315 46 L309 55 L302 59 L294 68 L289 78 L283 88 L279 80 L269 68 L257 82 L247 65 L239 68 L224 77 L215 62 L216 54 Z",
-      "M310 58 L321 51 L325 46 L319 48 L315 56 Z",
-      "M300 68 L302 65 L301 65 Z",
-      "M276 85 L285 96 L283 97 L274 87 Z",
-      "M286 97 L296 98 L295 100 L285 99 Z",
-      "M290 89 L298 85 L297 93 L291 93 Z",
-      "M312 92 L330 99 L322 100 L310 95 Z",
-      "M294 112 L311 102 L322 101 L333 118 L327 128 L315 124 L295 124 Z",
-      "M347 136 L357 127 L354 125 L346 134 Z"
-    ];
-
     let cfg = null;
     let payload = null;
+    let worldMapData = null;
+    let worldMapFailed = false;
     let currentKey = "";
     let pendingLatest = null;
     let dismissedKey = "";
@@ -791,6 +889,7 @@
     let uniFilter = "ALL";
     let clashOnly = false;
     let mapExpanded = true;
+    let mapFullscreen = false;
     let searchOpen = false;
     let searchQuery = "";
     let viewModes = { geopolitics: "deck", science: "deck" };
@@ -807,10 +906,29 @@
     let currentDeckCards = [];
     let graphObserver = null;
 
+    /* Map camera state */
+    let mapCam = { s: 1, tx: 0, ty: 0 };
+    let mapAnimId = 0;
+    let mapMoved = false;
+
     const $ = id => document.getElementById(id);
 
     function vibe(ms = 9) {
       try { if (navigator.vibrate) navigator.vibrate(ms); } catch {}
+    }
+
+    async function loadWorldMapAsset() {
+      try {
+        const res = await fetch("./world-map.json");
+        if (!res.ok) throw new Error("not found");
+        worldMapData = await res.json();
+        worldMapFailed = false;
+        if (payload && activeTab === "geopolitics" && !searchQuery.trim()) {
+          renderBody();
+        }
+      } catch {
+        worldMapFailed = true;
+      }
     }
 
     /* === READ MEMORY === */
@@ -1008,12 +1126,12 @@
       const headers = {
         "Authorization": `Bearer ${token}`,
         "Accept": isRaw ? "application/vnd.github.raw+json" : "application/vnd.github+json"
-      }; 
+      };
       const base = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
       const reqPath = `${base}/contents/${path}?ref=${encodeURIComponent(branch)}`;
 
       let res = await fetch(reqPath, { cache: "no-store", headers });
-      const usedUrl = `repos/${owner}/${repo}/contents/${path}?ref=${branch}`;
+      const usedUrl = res.url || reqPath;
 
       if (res.status === 404 && branch) {
         const fallbackRes = await fetch(`${base}/contents/${path}`, { cache: "no-store", headers });
@@ -1064,66 +1182,340 @@
       } catch {}
     }
 
-    /* === WORLD MAP === */
+    /* === INTERACTIVE POLITICAL WORLD MAP === */
+    function clampCam(s, tx, ty) {
+      const sc = Math.max(1, Math.min(12, s));
+      const minTx = MAP_W * (1 - sc);
+      const minTy = MAP_H * (1 - sc);
+      return {
+        s: sc,
+        tx: Math.min(0, Math.max(minTx, tx)),
+        ty: Math.min(0, Math.max(minTy, ty))
+      };
+    }
+
+    function applyMapCam() {
+      const svg = $("worldSvg");
+      const vp = $("mapViewport");
+      if (!svg || !vp) return;
+      const { s, tx, ty } = mapCam;
+      vp.setAttribute("transform", `translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${s.toFixed(4)})`);
+      const inv = 1 / Math.pow(s, 0.86);
+      svg.style.setProperty("--inv", inv.toFixed(4));
+      svg.classList.toggle("z-pins", s >= 1.4);
+      svg.classList.toggle("z2", s >= 1.75);
+      svg.classList.toggle("z-ct1", s >= 2.15);
+      svg.classList.toggle("z3", s >= 3.0);
+      svg.classList.toggle("z-ct2", s >= 3.8);
+      const zb = $("mapZoomBadge");
+      if (zb) zb.textContent = `${s.toFixed(1)}×`;
+    }
+
+    function animateMapTo(targetS, focusX, focusY, dur = 360) {
+      if (mapAnimId) cancelAnimationFrame(mapAnimId);
+      const start = { ...mapCam };
+      const goal = clampCam(targetS, MAP_W / 2 - focusX * targetS, MAP_H / 2 - focusY * targetS);
+      const t0 = performance.now();
+      const step = now => {
+        const p = Math.min(1, (now - t0) / dur);
+        const e = 1 - Math.pow(1 - p, 3);
+        mapCam = {
+          s: start.s + (goal.s - start.s) * e,
+          tx: start.tx + (goal.tx - start.tx) * e,
+          ty: start.ty + (goal.ty - start.ty) * e
+        };
+        applyMapCam();
+        if (p < 1) mapAnimId = requestAnimationFrame(step);
+        else mapAnimId = 0;
+      };
+      mapAnimId = requestAnimationFrame(step);
+    }
+
+    function zoomMapAround(factor, fx = MAP_W / 2, fy = MAP_H / 2) {
+      if (mapAnimId) { cancelAnimationFrame(mapAnimId); mapAnimId = 0; }
+      const nextS = Math.max(1, Math.min(12, mapCam.s * factor));
+      const ratio = nextS / mapCam.s;
+      mapCam = clampCam(nextS, fx - (fx - mapCam.tx) * ratio, fy - (fy - mapCam.ty) * ratio);
+      applyMapCam();
+    }
+
+    function focusActivePin(targetScale = 4.2) {
+      const c = currentDeckCards[activeSlideIdx];
+      if (!c || !Number.isFinite(Number(c.lat)) || !Number.isFinite(Number(c.lon))) return;
+      const [px, py] = projectLL(c.lon, c.lat);
+      animateMapTo(targetScale, px, py, 380);
+    }
+
+    function svgCoords(svg, clientX, clientY) {
+      const ctm = svg.getScreenCTM();
+      if (!ctm) return { x: MAP_W / 2, y: MAP_H / 2 };
+      const pt = svg.createSVGPoint();
+      pt.x = clientX;
+      pt.y = clientY;
+      return pt.matrixTransform(ctm.inverse());
+    }
+
+    function highlightCountryAt(lon, lat) {
+      const svg = $("worldSvg");
+      if (!svg || !Number.isFinite(Number(lat)) || !Number.isFinite(Number(lon))) return;
+      svg.querySelectorAll(".m-country.is-hit").forEach(el => el.classList.remove("is-hit"));
+      try {
+        const [px, py] = projectLL(lon, lat);
+        const pt = svg.createSVGPoint();
+        pt.x = px; pt.y = py;
+        for (const el of svg.querySelectorAll(".m-country")) {
+          if (typeof el.isPointInFill === "function" && el.isPointInFill(pt)) {
+            el.classList.add("is-hit");
+            break;
+          }
+        }
+      } catch {}
+    }
+
     function renderWorldMap(cards) {
       const pins = cards
         .map((c, idx) => ({ c, idx, lat: Number(c.lat), lon: Number(c.lon) }))
         .filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lon) && Math.abs(p.lat) <= 82 && Math.abs(p.lon) <= 180);
       if (!pins.length) return "";
 
-      const firstLabel = pins[0]?.c.region || pins[0]?.c.title || "";
+      const cur = cards[activeSlideIdx] || pins[0].c;
+      const firstLabel = cur.region ? `${cur.region} · ${cur.title}` : cur.title;
+
       const pinColor = c => {
         if (c.clash?.has_diff || String(c.status || "").toUpperCase() === "ЭСКАЛАЦИЯ") return "#ff5d5d";
         if (String(c.status || "").toUpperCase() === "РАЗВИТИЕ") return "#f59e0b";
         return "#4ea1ff";
       };
 
-      const gridLines = [30, 60, 90, 120, 150].map(y => `<line class="map-grid" x1="0" y1="${y}" x2="360" y2="${y}"/>`).join("") +
-        [60, 120, 180, 240, 300].map(x => `<line class="map-grid" x1="${x}" y1="10" x2="${x}" y2="160"/>`).join("");
+      const gridLines = [-30, 0, 30, 60].map(lat => {
+        const y = projectLL(0, lat)[1].toFixed(1);
+        return `<line class="map-grid" x1="0" y1="${y}" x2="${MAP_W}" y2="${y}"/>`;
+      }).join("") + [-120, -60, 0, 60, 120].map(lon => {
+        const x = projectLL(lon, 0)[0].toFixed(1);
+        return `<line class="map-grid" x1="${x}" y1="0" x2="${x}" y2="${MAP_H}"/>`;
+      }).join("");
+
+      let countriesMarkup = "";
+      let countryLabels = "";
+      let citiesMarkup = "";
+      if (worldMapData && Array.isArray(worldMapData.countries)) {
+        countriesMarkup = worldMapData.countries.map(ct =>
+          `<path class="m-country" data-cname="${esc(ct.n)}" d="${ct.d}"/>`
+        ).join("");
+        countryLabels = worldMapData.countries.map(ct =>
+          `<g transform="translate(${ct.x},${ct.y})"><g class="inv-scale"><text class="m-clabel t${ct.t || 3}">${esc(ct.n)}</text></g></g>`
+        ).join("");
+        citiesMarkup = (worldMapData.cities || []).map(city =>
+          `<g class="m-city ct${city.t || 2}" transform="translate(${city.x},${city.y})"><g class="inv-scale"><circle class="m-city-dot ${city.c ? "cap" : ""}" r="${city.c ? 2.1 : 1.5}"/><text class="m-city-txt" x="4.5" y="2.6">${esc(city.n)}</text></g></g>`
+        ).join("");
+      }
 
       const pinsMarkup = pins.map(({ c, idx, lat, lon }) => {
-        const x = (lon + 180).toFixed(1);
-        const y = (90 - lat).toFixed(1);
+        const [px, py] = projectLL(lon, lat);
         const col = pinColor(c);
         const active = idx === activeSlideIdx ? "is-active" : "";
+        const tagTxt = String(c.region || c.title || "").slice(0, 24);
+        const boxW = Math.max(38, Math.round(tagTxt.length * 5.7 + 14));
+        const flipLeft = px > MAP_W * 0.72;
+        const tagX = flipLeft ? -(boxW + 10) : 10;
         return `
-          <g class="map-pin ${active}" data-pin-idx="${idx}" transform="translate(${x},${y})">
-            <circle class="pin-hit" r="11"/>
-            <circle class="pin-ring" r="5" stroke="${col}"/>
-            <circle class="pin-core" r="${idx === activeSlideIdx ? 3.8 : 2.9}" fill="${col}"/>
+          <g class="map-pin ${active}" data-pin-idx="${idx}" transform="translate(${px.toFixed(1)},${py.toFixed(1)})">
+            <g class="inv-scale">
+              <circle class="pin-hit" r="18"/>
+              <circle class="pin-ring" r="7.5" stroke="${col}"/>
+              <circle class="pin-core" r="${idx === activeSlideIdx ? 5.2 : 4.2}" fill="${col}"/>
+              <g class="m-pin-tag" transform="translate(${tagX},-9)">
+                <rect width="${boxW}" height="18" rx="5"/>
+                <text x="${(boxW / 2).toFixed(1)}" y="9" text-anchor="middle">${esc(tagTxt)}</text>
+              </g>
+            </g>
           </g>`;
       }).join("");
 
       return `
-        <div class="map-card">
+        <div id="mapCard" class="map-card ${mapFullscreen ? "is-fullscreen" : ""}">
           <div class="map-head">
-            <div class="map-title"><span class="map-live"></span>Карта точек (${pins.length})</div>
-            <div id="mapActiveLabel" class="map-active-label">${esc(firstLabel)}</div>
-            <button type="button" id="mapToggleBtn" class="map-toggle-btn">${mapExpanded ? "Скрыть" : "Показать"}</button>
+            <div class="map-title"><span class="map-live"></span>Карта (${pins.length})</div>
+            <div class="map-head-btns">
+              <button type="button" id="mapFsBtn" class="map-toggle-btn">${mapFullscreen ? "Закрыть ✕" : "⤢ На экран"}</button>
+              ${mapFullscreen ? "" : `<button type="button" id="mapToggleBtn" class="map-toggle-btn">${mapExpanded ? "Скрыть" : "Показать"}</button>`}
+            </div>
           </div>
-          <div id="mapSvgWrap" class="map-svg-wrap ${mapExpanded ? "" : "hidden"}">
-            <svg class="world-svg" viewBox="0 10 360 146" role="img" aria-label="Карта событий">
-              ${gridLines}
-              ${WORLD_PATHS.map(d => `<path class="map-land" d="${d}"/>`).join("")}
-              ${pinsMarkup}
+          <div id="mapActiveLabel" class="map-sub-line">${esc(firstLabel)}</div>
+          <div id="mapSvgWrap" class="map-svg-wrap ${mapExpanded || mapFullscreen ? "" : "hidden"}">
+            <svg id="worldSvg" class="world-svg" viewBox="0 0 ${MAP_W} ${MAP_H}" role="img" aria-label="Политическая карта событий">
+              <g id="mapViewport">
+                ${gridLines}
+                ${countriesMarkup}
+                ${countryLabels}
+                ${citiesMarkup}
+                ${pinsMarkup}
+              </g>
             </svg>
+            ${!worldMapData ? `<div class="map-missing">${worldMapFailed ? "Запусти Action «Build Political World Map» в reader-shell, чтобы загрузить границы стран" : "Загрузка границ стран…"}</div>` : ""}
+            <span id="mapZoomBadge" class="map-zoom-badge">1.0×</span>
+            <div class="map-hud">
+              <button type="button" id="mapZoomIn" title="Приблизить">+</button>
+              <button type="button" id="mapZoomOut" title="Отдалить">−</button>
+              <button type="button" id="mapFocusBtn" title="К текущему событию">⌖</button>
+              <button type="button" id="mapResetBtn" title="Весь мир">↺</button>
+            </div>
+          </div>
+          <div class="map-fs-bar">
+            <div style="min-width:0;">
+              <div id="mapFsRegion" style="font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;">${esc(cur.region || "")}</div>
+              <div id="mapFsTitle" style="font-size:13.5px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(cur.title || "")}</div>
+            </div>
+            <button type="button" id="mapFsOpenBtn" class="open-cta">Разобрать →</button>
           </div>
         </div>`;
     }
 
+    function bindMapInteractions() {
+      const svg = $("worldSvg");
+      if (!svg) return;
+      applyMapCam();
+
+      let mode = null; // "pan" | "pinch"
+      let startPt = null;
+      let startCam = null;
+      let startDist = 0;
+      let startMid = null;
+      let totalMove = 0;
+
+      const dist2 = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+
+      svg.addEventListener("touchstart", e => {
+        if (mapAnimId) { cancelAnimationFrame(mapAnimId); mapAnimId = 0; }
+        totalMove = 0;
+        mapMoved = false;
+        if (e.touches.length === 1) {
+          mode = "pan";
+          startPt = svgCoords(svg, e.touches[0].clientX, e.touches[0].clientY);
+          startCam = { ...mapCam };
+        } else if (e.touches.length === 2) {
+          e.preventDefault();
+          mode = "pinch";
+          startDist = Math.max(10, dist2(e.touches[0], e.touches[1]));
+          startMid = svgCoords(
+            svg,
+            (e.touches[0].clientX + e.touches[1].clientX) / 2,
+            (e.touches[0].clientY + e.touches[1].clientY) / 2
+          );
+          startCam = { ...mapCam };
+        }
+      }, { passive: false });
+
+      svg.addEventListener("touchmove", e => {
+        if (!mode || !startCam) return;
+        e.preventDefault();
+        if (mode === "pan" && e.touches.length === 1) {
+          const cur = svgCoords(svg, e.touches[0].clientX, e.touches[0].clientY);
+          const dx = cur.x - startPt.x;
+          const dy = cur.y - startPt.y;
+          totalMove += Math.abs(dx) + Math.abs(dy);
+          if (totalMove > 6) mapMoved = true;
+          mapCam = clampCam(startCam.s, startCam.tx + dx, startCam.ty + dy);
+          applyMapCam();
+        } else if (mode === "pinch" && e.touches.length === 2) {
+          mapMoved = true;
+          const d = dist2(e.touches[0], e.touches[1]);
+          const mid = svgCoords(
+            svg,
+            (e.touches[0].clientX + e.touches[1].clientX) / 2,
+            (e.touches[0].clientY + e.touches[1].clientY) / 2
+          );
+          const nextS = Math.max(1, Math.min(12, startCam.s * (d / startDist)));
+          const ratio = nextS / startCam.s;
+          const ntx = mid.x - (startMid.x - startCam.tx) * ratio;
+          const nty = mid.y - (startMid.y - startCam.ty) * ratio;
+          mapCam = clampCam(nextS, ntx, nty);
+          applyMapCam();
+        }
+      }, { passive: false });
+
+      svg.addEventListener("touchend", e => {
+        if (e.touches.length === 1) {
+          mode = "pan";
+          startPt = svgCoords(svg, e.touches[0].clientX, e.touches[0].clientY);
+          startCam = { ...mapCam };
+        } else if (e.touches.length === 0) {
+          mode = null;
+          setTimeout(() => { mapMoved = false; }, 60);
+        }
+      });
+
+      /* Desktop mouse pan & wheel zoom */
+      let mouseDown = false;
+      svg.addEventListener("mousedown", e => {
+        if (e.button !== 0) return;
+        if (mapAnimId) { cancelAnimationFrame(mapAnimId); mapAnimId = 0; }
+        mouseDown = true;
+        totalMove = 0;
+        mapMoved = false;
+        startPt = svgCoords(svg, e.clientX, e.clientY);
+        startCam = { ...mapCam };
+      });
+      window.addEventListener("mousemove", e => {
+        if (!mouseDown) return;
+        const cur = svgCoords(svg, e.clientX, e.clientY);
+        const dx = cur.x - startPt.x;
+        const dy = cur.y - startPt.y;
+        totalMove += Math.abs(dx) + Math.abs(dy);
+        if (totalMove > 6) mapMoved = true;
+        mapCam = clampCam(startCam.s, startCam.tx + dx, startCam.ty + dy);
+        applyMapCam();
+      });
+      window.addEventListener("mouseup", () => {
+        if (!mouseDown) return;
+        mouseDown = false;
+        setTimeout(() => { mapMoved = false; }, 60);
+      });
+      svg.addEventListener("wheel", e => {
+        e.preventDefault();
+        const pt = svgCoords(svg, e.clientX, e.clientY);
+        zoomMapAround(e.deltaY < 0 ? 1.32 : 1 / 1.32, pt.x, pt.y);
+      }, { passive: false });
+
+      $("mapZoomIn")?.addEventListener("click", e => { e.stopPropagation(); vibe(6); zoomMapAround(1.6); });
+      $("mapZoomOut")?.addEventListener("click", e => { e.stopPropagation(); vibe(6); zoomMapAround(1 / 1.6); });
+      $("mapFocusBtn")?.addEventListener("click", e => { e.stopPropagation(); vibe(8); focusActivePin(4.5); });
+      $("mapResetBtn")?.addEventListener("click", e => { e.stopPropagation(); vibe(7); animateMapTo(1, MAP_W / 2, MAP_H / 2, 300); });
+
+      $("mapFsBtn")?.addEventListener("click", e => {
+        e.stopPropagation();
+        vibe(9);
+        mapFullscreen = !mapFullscreen;
+        if (mapFullscreen) mapExpanded = true;
+        renderBody();
+        if (mapFullscreen) setTimeout(() => focusActivePin(Math.max(mapCam.s, 2.2)), 60);
+      });
+      $("mapFsOpenBtn")?.addEventListener("click", e => {
+        e.stopPropagation();
+        const key = `geopolitics:${activeSlideIdx}`;
+        if (cardRegistry.has(key)) openSheet(cardRegistry.get(key));
+      });
+    }
+
     function syncMapHighlight(idx) {
+      const c = currentDeckCards[idx];
       const label = $("mapActiveLabel");
-      if (label && currentDeckCards[idx]) {
-        const c = currentDeckCards[idx];
+      if (label && c) {
         label.textContent = c.region ? `${c.region} · ${c.title}` : c.title;
       }
+      const fsReg = $("mapFsRegion");
+      const fsTit = $("mapFsTitle");
+      if (fsReg && c) fsReg.textContent = c.region || c.category || "";
+      if (fsTit && c) fsTit.textContent = c.title || "";
+
       document.querySelectorAll(".map-pin").forEach(pin => {
         const pIdx = Number(pin.dataset.pinIdx);
         const on = pIdx === idx;
         pin.classList.toggle("is-active", on);
         const core = pin.querySelector(".pin-core");
-        if (core) core.setAttribute("r", on ? "3.8" : "2.9");
+        if (core) core.setAttribute("r", on ? "5.2" : "4.2");
       });
+      if (c) highlightCountryAt(c.lon, c.lat);
     }
 
     /* === RENDERERS === */
@@ -1173,7 +1565,7 @@
       const clashCount = isGeo ? allCards.filter(c => c.clash?.has_diff).length : 0;
       const cards = (isGeo && clashOnly) ? allCards.filter(c => c.clash?.has_diff) : allCards;
       currentDeckCards = cards;
-      activeSlideIdx = 0;
+      if (activeSlideIdx >= cards.length) activeSlideIdx = 0;
 
       const unreadCount = cards.filter(c => !readSet.has(cardReadKey(kind, c))).length;
 
@@ -1197,7 +1589,7 @@
 
       if (mode === "deck") {
         html += `<div class="deck-progress" id="deckProgress">
-          ${cards.map((_, i) => `<button class="deck-bar ${i === 0 ? "active" : ""}" data-slide="${i}" aria-label="Слайд ${i + 1}"><span></span></button>`).join("")}
+          ${cards.map((_, i) => `<button class="deck-bar ${i === activeSlideIdx ? "active" : (i < activeSlideIdx ? "done" : "")}" data-slide="${i}" aria-label="Слайд ${i + 1}"><span></span></button>`).join("")}
         </div>
         <div class="deck-wrap">
           <button class="deck-nav-btn deck-prev" id="deckPrev" aria-label="Назад">‹</button>
@@ -1212,7 +1604,7 @@
               const stBadge = isGeo && c.status ? badge(c.status) : "";
               const subBadge = isGeo ? badge(c.confidence) : badge(c.evidence);
               return `
-                <article class="slide ${i === 0 ? "is-active" : ""} ${isClash ? "has-clash" : ""} ${isRead ? "is-read" : ""}" data-card="${key}" data-rkey="${esc(rkey)}">
+                <article class="slide ${i === activeSlideIdx ? "is-active" : ""} ${isClash ? "has-clash" : ""} ${isRead ? "is-read" : ""}" data-card="${key}" data-rkey="${esc(rkey)}">
                   <div class="slide-bg">
                     ${img ? `<img src="${img}" alt="" loading="eager">` : coverArtHtml(i)}
                   </div>
@@ -1238,7 +1630,7 @@
             }).join("")}
           </div>
         </div>
-        <div class="deck-hint">Свайпай вбок или жми точки на карте · тап открывает разбор</div>`;
+        <div class="deck-hint">Зумь карту пальцами или жми ⌖ · тап по слайду открывает разбор</div>`;
       } else {
         html += cards.map((c, i) => {
           const { key, rkey } = registerCard(`${kind}:${i}`, kind, c, i);
@@ -1597,6 +1989,10 @@
         syncMapHighlight(activeSlideIdx);
       };
 
+      if (activeSlideIdx > 0 && deck.clientWidth) {
+        deck.scrollLeft = activeSlideIdx * deck.clientWidth;
+      }
+
       let raf = 0;
       deck.addEventListener("scroll", () => {
         if (raf) return;
@@ -1621,7 +2017,7 @@
         e.stopPropagation();
         deck.scrollTo({ left: Math.min(slides.length - 1, activeSlideIdx + 1) * deck.clientWidth, behavior: "smooth" });
       });
-      setActive(0, false);
+      setActive(activeSlideIdx, false);
     }
 
     function renderBody() {
@@ -1631,6 +2027,7 @@
       cardRegistry.clear();
       currentDeckCards = [];
       if (graphObserver) { graphObserver.disconnect(); graphObserver = null; }
+      if (activeTab !== "geopolitics") mapFullscreen = false;
 
       if (!payload) {
         $("tabBody").innerHTML = `<p class="empty">Нет загруженных данных.</p>`;
@@ -1685,6 +2082,8 @@
         clashBtn.addEventListener("click", () => {
           vibe(10);
           clashOnly = !clashOnly;
+          activeSlideIdx = 0;
+          mapCam = { s: 1, tx: 0, ty: 0 };
           renderBody();
         });
       }
@@ -1708,6 +2107,10 @@
       });
 
       bindDeckControls();
+      bindMapInteractions();
+      if (activeTab === "geopolitics" && currentDeckCards.length) {
+        syncMapHighlight(activeSlideIdx);
+      }
 
       if (activeTab === "weekly" && document.querySelector(".chain-card")) {
         requestAnimationFrame(drawChainEdges);
@@ -1823,7 +2226,7 @@
       else $("sheet").style.transform = "";
     });
 
-    /* Global delegated taps (terms, map pins, cards) */
+    /* Global delegated taps (terms, map pins, countries, cards) */
     document.addEventListener("click", e => {
       const termBtn = e.target.closest("button.term");
       if (termBtn) {
@@ -1835,24 +2238,35 @@
 
       const mapPin = e.target.closest(".map-pin");
       if (mapPin) {
+        if (mapMoved) return;
         e.stopPropagation();
         const idx = Number(mapPin.dataset.pinIdx);
         const deck = $("deck");
-        if (deck) {
-          if (idx === activeSlideIdx && cardRegistry.has(`geopolitics:${idx}`)) {
-            openSheet(cardRegistry.get(`geopolitics:${idx}`));
-          } else {
-            vibe(9);
-            deck.scrollTo({ left: idx * deck.clientWidth, behavior: "smooth" });
-            syncMapHighlight(idx);
-          }
-        } else if (cardRegistry.has(`geopolitics:${idx}`)) {
+        if (idx === activeSlideIdx && cardRegistry.has(`geopolitics:${idx}`) && mapCam.s >= 2.2) {
           openSheet(cardRegistry.get(`geopolitics:${idx}`));
+          return;
         }
+        vibe(9);
+        activeSlideIdx = idx;
+        if (deck) deck.scrollTo({ left: idx * deck.clientWidth, behavior: "smooth" });
+        syncMapHighlight(idx);
+        focusActivePin(Math.max(mapCam.s, 3.6));
         return;
       }
 
-      if (e.target.closest("a, input, select, summary, .deck-nav-btn, .deck-bar, .mini-close, .chip, .seg button, #clashToggleBtn, #mapToggleBtn")) return;
+      const countryEl = e.target.closest(".m-country");
+      if (countryEl) {
+        if (mapMoved) return;
+        e.stopPropagation();
+        document.querySelectorAll(".m-country.is-picked").forEach(el => el.classList.remove("is-picked"));
+        countryEl.classList.add("is-picked");
+        const cname = countryEl.dataset.cname;
+        const lbl = $("mapActiveLabel");
+        if (lbl && cname) lbl.textContent = `Страна: ${cname}`;
+        return;
+      }
+
+      if (e.target.closest("a, input, select, summary, .deck-nav-btn, .deck-bar, .mini-close, .chip, .seg button, #clashToggleBtn, #mapToggleBtn, #mapFsBtn, #mapFsOpenBtn, .map-hud")) return;
       const cardEl = e.target.closest("[data-card]");
       if (cardEl && cardRegistry.has(cardEl.dataset.card)) {
         openSheet(cardRegistry.get(cardEl.dataset.card));
@@ -1860,7 +2274,11 @@
     });
 
     document.addEventListener("keydown", e => {
-      if (e.key === "Escape") { closeGlossary(); closeSheet(); }
+      if (e.key === "Escape") {
+        closeGlossary();
+        if ($("sheet").classList.contains("open")) closeSheet();
+        else if (mapFullscreen) { mapFullscreen = false; renderBody(); }
+      }
     });
     $("sheetBackdrop").addEventListener("click", closeSheet);
     $("sheetClose").addEventListener("click", closeSheet);
@@ -2106,6 +2524,7 @@
 
     (async function init() {
       if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+      loadWorldMapAsset();
       loadReadSet();
       try {
         const m = localStorage.getItem(MODE_KEY);
