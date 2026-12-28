@@ -1,1 +1,960 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0e14">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Feed Reader</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #131822;
+      --surface-2: #1a2130;
+      --border: #252f41;
+      --text: #e6edf3;
+      --muted: #8b98ad;
+      --accent: #58a6ff;
+      --ok: #3fb950;
+      --warn: #d29922;
+      --red: #f85149;
+      --purple: #bc8cff;
+      --nav-h: 64px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 74px);
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 14, 20, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+    }
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .brand { font-size: 16px; font-weight: 700; letter-spacing: 0.2px; }
+    .meta { font-size: 11px; color: var(--muted); }
+    .actions { display: flex; align-items: center; gap: 6px; }
+    select.date-sel {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12px;
+      max-width: 132px;
+    }
+    .icon-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .icon-btn:active { background: var(--surface-2); }
+    .icon-btn svg { width: 17px; height: 17px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .icon-btn.spinning svg { animation: spin 0.8s linear infinite; }
+    main { max-width: 780px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 16px;
+      margin-bottom: 12px;
+    }
+    .status-banner {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .status-banner.err { border-color: rgba(248,81,73,.45); color: #ffb3ae; background: rgba(248,81,73,.08); }
+    .status-banner.ok { border-color: rgba(63,185,80,.4); color: #9ce6a7; background: rgba(63,185,80,.08); }
+    .md h3 {
+      font-size: 15px;
+      margin: 16px 0 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      color: var(--accent);
+    }
+    .md h3:first-child { margin-top: 2px; }
+    .md p { margin: 8px 0; font-size: 14.5px; color: #dbe3ec; }
+    .md p.item-head {
+      margin-top: 16px;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text);
+    }
+    .md .num { color: var(--accent); margin-right: 4px; }
+    .md ul { margin: 8px 0; padding-left: 18px; }
+    .md li { margin: 7px 0; font-size: 14px; color: #dbe3ec; }
+    .md a { color: var(--accent); text-decoration: none; word-break: break-word; }
+    .md code {
+      background: var(--surface-2);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 12.5px;
+    }
+    .md hr { border: 0; border-top: 1px solid var(--border); margin: 14px 0; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.25px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-right: 4px;
+      vertical-align: 1px;
+      border: 1px solid transparent;
+    }
+    .b-ok { background: rgba(63,185,80,.14); color: #7ee787; border-color: rgba(63,185,80,.35); }
+    .b-blue { background: rgba(88,166,255,.14); color: #79c0ff; border-color: rgba(88,166,255,.35); }
+    .b-purple { background: rgba(188,140,255,.14); color: #d2a8ff; border-color: rgba(188,140,255,.35); }
+    .b-red { background: rgba(248,81,73,.14); color: #ffa198; border-color: rgba(248,81,73,.35); }
+    .b-warn { background: rgba(210,153,34,.14); color: #e3b341; border-color: rgba(210,153,34,.35); }
+    .b-muted { background: rgba(139,152,173,.14); color: #a8b3c2; border-color: rgba(139,152,173,.3); }
+    .pages-grid { display: grid; gap: 8px; }
+    .page-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      background: var(--surface-2);
+      border-radius: 10px;
+      font-size: 13px;
+      text-decoration: none;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .page-status { font-size: 11.5px; white-space: nowrap; font-weight: 600; }
+    details.raw-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    details.raw-box summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--muted);
+      list-style: none;
+    }
+    details.raw-box summary::after { content: " ▾"; }
+    details.raw-box[open] summary::after { content: " ▴"; }
+    .raw-item {
+      display: block;
+      padding: 10px 0;
+      border-top: 1px solid var(--border);
+      text-decoration: none;
+      color: var(--text);
+    }
+    .raw-item:first-of-type { margin-top: 10px; }
+    .raw-src { font-size: 11px; color: var(--accent); font-weight: 600; margin-bottom: 2px; }
+    .raw-title { font-size: 13.5px; line-height: 1.4; }
+    .empty { color: var(--muted); font-size: 14px; text-align: center; padding: 18px 8px; }
+    .update-bar {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px);
+      z-index: 24;
+      width: min(calc(100% - 24px), 520px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 10px 9px 14px;
+      border-radius: 12px;
+      background: #172336;
+      border: 1px solid rgba(88, 166, 255, 0.55);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    }
+    .update-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.25;
+      min-width: 0;
+    }
+    .update-sub {
+      display: block;
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .update-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .update-btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 7px 12px;
+      background: var(--accent);
+      color: #08101c;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .update-btn:active { opacity: 0.88; }
+    .update-close {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      font-size: 18px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .update-close:active { background: rgba(255, 255, 255, 0.08); }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 25;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: rgba(11, 14, 20, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .tab-btn {
+      background: none;
+      border: 0;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn svg { width: 20px; height: 20px; }
+    .tab-btn.active { color: var(--accent); }
+    .setup-wrap {
+      max-width: 440px;
+      margin: 24px auto;
+      padding: 0 14px;
+    }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 12px 0 4px; }
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .btn {
+      width: 100%;
+      margin-top: 16px;
+      padding: 11px 14px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #08101c;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--red);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .hidden { display: none !important; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.65);
+      z-index: 40;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+  </style>
+</head>
+<body>
+  <header id="topbar" class="topbar hidden">
+    <div class="topbar-row">
+      <div>
+        <div class="brand" id="tabTitle">Геополитика</div>
+        <div class="meta" id="updatedMeta">Загрузка…</div>
+      </div>
+      <div class="actions">
+        <select id="dateSelect" class="date-sel" aria-label="Выбор даты">
+          <option value="latest">Свежий</option>
+        </select>
+        <button id="refreshBtn" class="icon-btn" title="Обновить" aria-label="Обновить">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+        </button>
+        <button id="settingsBtn" class="icon-btn" title="Настройки" aria-label="Настройки">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section id="setupView" class="setup-wrap hidden">
+    <div class="card">
+      <h2 style="margin:0 0 6px;font-size:19px;">Подключение приватного архива</h2>
+      <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">
+        Токен хранится только локально в этом браузере и никуда не отправляется, кроме официального GitHub API.
+      </p>
+      <div id="setupErr" class="status-banner err hidden"></div>
+      <label for="sOwner">Владелец GitHub (логин)</label>
+      <input id="sOwner" type="text" autocomplete="off" placeholder="например: username">
+      <label for="sRepo">Название приватного репозитория</label>
+      <input id="sRepo" type="text" autocomplete="off" placeholder="например: archive-repo">
+      <label for="sBranch">Ветка</label>
+      <input id="sBranch" type="text" autocomplete="off" value="main">
+      <label for="sToken">Read-only токен (Contents: Read-only)</label>
+      <input id="sToken" type="password" autocomplete="off" placeholder="github_pat_...">
+      <button id="saveCfgBtn" class="btn">Подключить и загрузить</button>
+    </div>
+  </section>
+
+  <main id="contentView" class="hidden">
+    <div id="statusSlot"></div>
+    <div id="tabBody"></div>
+  </main>
+
+  <div id="updateBar" class="update-bar hidden" role="status" aria-live="polite">
+    <div class="update-text">
+      Вышла свежая сводка
+      <span id="updateSub" class="update-sub"></span>
+    </div>
+    <div class="update-actions">
+      <button id="updateShowBtn" class="update-btn">Показать</button>
+      <button id="updateDismissBtn" class="update-close" aria-label="Скрыть">×</button>
+    </div>
+  </div>
+
+  <nav id="bottomNav" class="bottom-nav hidden">
+    <button class="tab-btn active" data-tab="geopolitics">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Мир</span>
+    </button>
+    <button class="tab-btn" data-tab="science">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v6l-5.5 9.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-3.5L14 8V2"/><path d="M8.5 2h7"/><path d="M7 15h10"/></svg>
+      <span>Наука</span>
+    </button>
+    <button class="tab-btn" data-tab="universities_exit">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+      <span>Вузы</span>
+    </button>
+    <button class="tab-btn" data-tab="weekly">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span>Неделя</span>
+    </button>
+  </nav>
+
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 style="margin:0 0 10px;">Настройки подключения</h3>
+      <label for="mOwner">Владелец</label>
+      <input id="mOwner" type="text">
+      <label for="mRepo">Репозиторий</label>
+      <input id="mRepo" type="text">
+      <label for="mBranch">Ветка</label>
+      <input id="mBranch" type="text">
+      <label for="mToken">Токен (оставь пустым, чтобы не менять)</label>
+      <input id="mToken" type="password" placeholder="Новый токен…">
+      <button id="mSaveBtn" class="btn">Сохранить и обновить</button>
+      <button id="mCloseBtn" class="btn" style="background:var(--surface-2);color:var(--text);margin-top:8px;">Закрыть</button>
+      <button id="mLogoutBtn" class="btn-ghost">Сбросить токен и кэш на устройстве</button>
+    </div>
+  </div>
+
+  <script>
+    const CFG_KEY = "reader_cfg_v1";
+    const CACHE_KEY = "reader_cache_v1";
+    const AUTO_CHECK_MS = 60 * 1000;
+    const TAB_TITLES = {
+      geopolitics: "Геополитика",
+      science: "Наука",
+      universities_exit: "Вузы, санкции и выезд",
+      weekly: "Новости недели"
+    };
+    const BADGE_MAP = {
+      "ПРИНЯТО": "b-ok",
+      "ВУЗЫ РФ": "b-blue",
+      "ВУЗЫ МИРА": "b-purple",
+      "САНКЦИИ": "b-red",
+      "ЗАКОНОПРОЕКТ": "b-warn",
+      "ШУМ/ЗАЯВЛЕНИЕ": "b-muted",
+      "РЕЦЕНЗИРУЕМЫЙ ЖУРНАЛ": "b-ok",
+      "РАННЯЯ СТАДИЯ/МОДЕЛЬ": "b-warn",
+      "МИССИЯ/ТЕХНОЛОГИЯ": "b-blue"
+    };
+
+    let cfg = null;
+    let payload = null;
+    let currentKey = "";
+    let cachedKey = "";
+    let pendingLatest = null;
+    let dismissedKey = "";
+    let lastArchiveListKey = "";
+    let activeTab = "geopolitics";
+    let statusMsg = null;
+    let fetchSeq = 0;
+    let activeRequests = 0;
+    let lastCheckAt = 0;
+    let metaTimer = null;
+
+    const $ = id => document.getElementById(id);
+
+    function escHtml(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeUrl(u) {
+      return /^https?:\/\//i.test(u || "") ? u : "#";
+    }
+
+    function issueKey(d) {
+      if (!d) return "";
+      return JSON.stringify([d.date, d.updated_utc, d.ai_enabled, d.ai_digests, d.tabs]);
+    }
+
+    function formatStamp(d) {
+      return (d && (d.updated_utc || d.date)) || "";
+    }
+
+    function setMeta(text, revertAfterMs = 0) {
+      if (metaTimer) {
+        clearTimeout(metaTimer);
+        metaTimer = null;
+      }
+      $("updatedMeta").textContent = text;
+      if (revertAfterMs > 0) {
+        metaTimer = setTimeout(() => {
+          $("updatedMeta").textContent = payload ? formatStamp(payload) : "";
+          metaTimer = null;
+        }, revertAfterMs);
+      }
+    }
+
+    function setRefreshing(on) {
+      activeRequests = Math.max(0, activeRequests + (on ? 1 : -1));
+      $("refreshBtn").classList.toggle("spinning", activeRequests > 0);
+    }
+
+    function showUpdateBar(data) {
+      $("updateSub").textContent = formatStamp(data);
+      $("updateBar").classList.remove("hidden");
+    }
+
+    function hideUpdateBar() {
+      $("updateBar").classList.add("hidden");
+    }
+
+    function formatInline(raw) {
+      let s = escHtml(raw);
+      const links = [];
+      s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, text, url) => {
+        const idx = links.length;
+        links.push(`<a href="${url}" target="_blank" rel="noopener noreferrer">${text}</a>`);
+        return `\u0000L${idx}\u0000`;
+      });
+      s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+      s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      s = s.replace(/\[([^\]]+)\]/g, (m, label) => {
+        const key = label.trim();
+        return BADGE_MAP[key] ? `<span class="badge ${BADGE_MAP[key]}">${key}</span>` : m;
+      });
+      s = s.replace(/\u0000L(\d+)\u0000/g, (_, idx) => links[Number(idx)]);
+      return s;
+    }
+
+    function renderMarkdown(md) {
+      if (!md) return `<p class="empty">Раздел пока пуст.</p>`;
+      if (String(md).startsWith("Ошибка ИИ-анализа:")) {
+        return `<div class="status-banner err">${escHtml(md)}</div>`;
+      }
+      const lines = String(md).replace(/\r\n/g, "\n").split("\n");
+      const out = [];
+      let inUl = false;
+      const closeUl = () => { if (inUl) { out.push("</ul>"); inUl = false; } };
+
+      for (const line of lines) {
+        const t = line.trim();
+        if (!t) { closeUl(); continue; }
+        if (/^---+$/.test(t)) { closeUl(); out.push("<hr>"); continue; }
+        const h = t.match(/^#{1,4}\s+(.*)$/);
+        if (h) { closeUl(); out.push(`<h3>${formatInline(h[1])}</h3>`); continue; }
+        const ul = t.match(/^[-*•]\s+(.*)$/);
+        if (ul) {
+          if (!inUl) { out.push("<ul>"); inUl = true; }
+          out.push(`<li>${formatInline(ul[1])}</li>`);
+          continue;
+        }
+        const sec = t.match(/^(\d+)\)\s+(.*)$/);
+        if (sec) { closeUl(); out.push(`<h3>${escHtml(sec[1])}) ${formatInline(sec[2])}</h3>`); continue; }
+        const num = t.match(/^(\d+)\.\s+(.*)$/);
+        if (num) { closeUl(); out.push(`<p class="item-head"><span class="num">${escHtml(num[1])}.</span> ${formatInline(num[2])}</p>`); continue; }
+        closeUl();
+        out.push(`<p>${formatInline(t)}</p>`);
+      }
+      closeUl();
+      return out.join("\n");
+    }
+
+    function loadCfg() {
+      try {
+        const raw = localStorage.getItem(CFG_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch { return null; }
+    }
+
+    async function ghFetch(path, isRaw) {
+      const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${path}?ref=${encodeURIComponent(cfg.branch || "main")}`;
+      const res = await fetch(url, {
+        cache: "no-store",
+        headers: {
+          "Authorization": `Bearer ${cfg.token}`,
+          "Accept": isRaw ? "application/vnd.github.raw+json" : "application/vnd.github+json"
+        }
+      });
+      if (!res.ok) {
+        if (res.status === 401) throw new Error("Токен недействителен или истёк (401).");
+        if (res.status === 403) throw new Error("Нет прав доступа или лимит API (403).");
+        if (res.status === 404) throw new Error("Репозиторий или файл не найден (404). Проверь имя и права токена (Contents: Read-only).");
+        throw new Error(`Ошибка GitHub API: HTTP ${res.status}`);
+      }
+      return await res.json();
+    }
+
+    async function loadArchiveDates() {
+      try {
+        const list = await ghFetch("archive", false);
+        if (!Array.isArray(list)) return;
+        const files = list
+          .map(x => x.name)
+          .filter(n => /^\d{4}-\d{2}-\d{2}\.json$/.test(n))
+          .sort()
+          .reverse();
+        const key = files.join(",");
+        if (key === lastArchiveListKey) return;
+        lastArchiveListKey = key;
+        const sel = $("dateSelect");
+        const cur = sel.value;
+        sel.innerHTML = `<option value="latest">Свежий</option>` +
+          files.map(n => {
+            const d = n.replace(".json", "");
+            return `<option value="${escHtml(n)}">${escHtml(d)}</option>`;
+          }).join("");
+        if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
+      } catch {}
+    }
+
+    function saveCache(data, key) {
+      if (key === cachedKey) return;
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+        cachedKey = key;
+      } catch {}
+    }
+
+    function renderStatus() {
+      $("statusSlot").innerHTML = statusMsg
+        ? `<div class="status-banner ${statusMsg.type}">${escHtml(statusMsg.text)}</div>`
+        : "";
+    }
+
+    function renderRawList(items) {
+      if (!Array.isArray(items) || !items.length) return "";
+      const valid = items.filter(x => x.group !== "error" && x.title);
+      const errs = items.filter(x => x.group === "error");
+      return `
+        <details class="raw-box">
+          <summary>Первоисточники (${valid.length}${errs.length ? `, ошибок: ${errs.length}` : ""})</summary>
+          ${valid.map(x => `
+            <a class="raw-item" href="${safeUrl(x.link)}" target="_blank" rel="noopener noreferrer">
+              <div class="raw-src">${escHtml(x.source)}${x.group ? " · " + escHtml(x.group) : ""}</div>
+              <div class="raw-title">${escHtml(x.title)}</div>
+            </a>
+          `).join("")}
+          ${errs.map(x => `
+            <div class="raw-item">
+              <div class="raw-src" style="color:var(--red);">${escHtml(x.source)}</div>
+              <div class="raw-title" style="color:var(--muted);">${escHtml(x.title)}</div>
+            </div>
+          `).join("")}
+        </details>`;
+    }
+
+    function renderPageChecks(checks) {
+      if (!Array.isArray(checks) || !checks.length) return "";
+      return `
+        <div class="card">
+          <div style="font-size:13px;font-weight:700;margin-bottom:8px;color:var(--muted);">Прямой мониторинг страниц</div>
+          <div class="pages-grid">
+            ${checks.map(p => {
+              const s = String(p.status || "");
+              const isChg = s.includes("ИЗМЕНЕНИЯ");
+              const isErr = s.includes("Ошибка");
+              const color = isChg ? "var(--warn)" : isErr ? "var(--red)" : "var(--ok)";
+              return `
+                <a class="page-item" href="${safeUrl(p.url)}" target="_blank" rel="noopener noreferrer">
+                  <span>${escHtml(p.name)}</span>
+                  <span class="page-status" style="color:${color};">${escHtml(s)}</span>
+                </a>`;
+            }).join("")}
+          </div>
+        </div>`;
+    }
+
+    function renderBody() {
+      $("tabTitle").textContent = TAB_TITLES[activeTab];
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === activeTab);
+      });
+      if (!payload) {
+        $("tabBody").innerHTML = `<p class="empty">Нет загруженных данных.</p>`;
+        return;
+      }
+
+      const digest = payload.ai_digests ? payload.ai_digests[activeTab] : "";
+      const tabs = payload.tabs || {};
+
+      let html = "";
+      if (activeTab === "universities_exit") {
+        html += renderPageChecks(tabs.page_checks);
+      }
+      if (activeTab === "weekly") {
+        const days = tabs.weekly_days_collected ?? "—";
+        html += `<div class="status-banner">Окно накопленных данных для трендов: <strong>${escHtml(days)} из 7 дн.</strong></div>`;
+      }
+      html += `<div class="card md">${renderMarkdown(digest)}</div>`;
+      if (activeTab !== "weekly") {
+        html += renderRawList(tabs[activeTab]);
+      }
+      $("tabBody").innerHTML = html;
+    }
+
+    async function fetchIssue(target = "latest", opts = {}) {
+      const { forceApply = false, isManual = false } = opts;
+      const seq = ++fetchSeq;
+      if (isManual) dismissedKey = "";
+
+      setRefreshing(true);
+      setMeta(payload ? `Проверяю… · ${formatStamp(payload)}` : "Загрузка…");
+
+      try {
+        const path = target === "latest" ? "data/latest.json" : `archive/${encodeURIComponent(target)}`;
+        const data = await ghFetch(path, true);
+        if (seq !== fetchSeq) return;
+
+        lastCheckAt = Date.now();
+        if (statusMsg) {
+          statusMsg = null;
+          renderStatus();
+        }
+
+        const nextKey = issueKey(data);
+        if (target === "latest") {
+          saveCache(data, nextKey);
+        }
+
+        if (!payload || forceApply) {
+          payload = data;
+          currentKey = nextKey;
+          pendingLatest = null;
+          hideUpdateBar();
+          renderBody();
+          setMeta(formatStamp(payload));
+          return;
+        }
+
+        if (nextKey === currentKey) {
+          if (target === "latest") {
+            pendingLatest = null;
+            hideUpdateBar();
+          }
+          if (isManual) {
+            setMeta(`Без изменений · ${formatStamp(payload)}`, 2500);
+          } else {
+            setMeta(formatStamp(payload));
+          }
+          return;
+        }
+
+        if (target === "latest") {
+          pendingLatest = data;
+          setMeta(formatStamp(payload));
+          if (nextKey !== dismissedKey) {
+            showUpdateBar(data);
+          }
+        } else {
+          payload = data;
+          currentKey = nextKey;
+          renderBody();
+          setMeta(formatStamp(payload));
+        }
+      } catch (err) {
+        if (seq !== fetchSeq) return;
+        setMeta(payload ? formatStamp(payload) : "Ошибка");
+        throw err;
+      } finally {
+        setRefreshing(false);
+      }
+    }
+
+    function showApp() {
+      $("setupView").classList.add("hidden");
+      $("topbar").classList.remove("hidden");
+      $("contentView").classList.remove("hidden");
+      $("bottomNav").classList.remove("hidden");
+    }
+
+    function showSetup(errText) {
+      hideUpdateBar();
+      $("topbar").classList.add("hidden");
+      $("contentView").classList.add("hidden");
+      $("bottomNav").classList.add("hidden");
+      $("setupView").classList.remove("hidden");
+      if (errText) {
+        $("setupErr").textContent = errText;
+        $("setupErr").classList.remove("hidden");
+      } else {
+        $("setupErr").classList.add("hidden");
+      }
+    }
+
+    $("updateShowBtn").addEventListener("click", () => {
+      if (!pendingLatest) return;
+      payload = pendingLatest;
+      currentKey = issueKey(payload);
+      pendingLatest = null;
+      dismissedKey = "";
+      statusMsg = null;
+      hideUpdateBar();
+      renderStatus();
+      renderBody();
+      setMeta(formatStamp(payload));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    $("updateDismissBtn").addEventListener("click", () => {
+      if (pendingLatest) dismissedKey = issueKey(pendingLatest);
+      hideUpdateBar();
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeTab = btn.dataset.tab;
+        window.scrollTo({ top: 0, behavior: "instant" });
+        renderBody();
+      });
+    });
+
+    $("dateSelect").addEventListener("change", async e => {
+      const target = e.target.value;
+      try {
+        await fetchIssue(target, { forceApply: true, isManual: true });
+      } catch (err) {
+        statusMsg = { type: "err", text: err.message };
+        renderStatus();
+      }
+    });
+
+    $("refreshBtn").addEventListener("click", async () => {
+      const target = $("dateSelect").value;
+      try {
+        await Promise.all([
+          fetchIssue(target, { forceApply: false, isManual: true }),
+          loadArchiveDates()
+        ]);
+      } catch (err) {
+        statusMsg = { type: "err", text: `Оффлайн / ошибка: ${err.message}` };
+        renderStatus();
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (
+        document.visibilityState !== "visible" ||
+        !cfg ||
+        $("dateSelect").value !== "latest" ||
+        !$("settingsModal").classList.contains("hidden") ||
+        Date.now() - lastCheckAt < AUTO_CHECK_MS
+      ) {
+        return;
+      }
+      Promise.all([
+        fetchIssue("latest", { forceApply: false, isManual: false }),
+        loadArchiveDates()
+      ]).catch(() => {
+        if (payload) setMeta(`Нет связи · ${formatStamp(payload)}`);
+      });
+    });
+
+    $("saveCfgBtn").addEventListener("click", async () => {
+      const next = {
+        owner: $("sOwner").value.trim(),
+        repo: $("sRepo").value.trim(),
+        branch: $("sBranch").value.trim() || "main",
+        token: $("sToken").value.trim()
+      };
+      if (!next.owner || !next.repo || !next.token) {
+        return showSetup("Заполни логин, репозиторий и токен.");
+      }
+      cfg = next;
+      try {
+        await fetchIssue("latest", { forceApply: true, isManual: true });
+        localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+        showApp();
+        loadArchiveDates();
+      } catch (err) {
+        cfg = null;
+        showSetup(err.message);
+      }
+    });
+
+    $("settingsBtn").addEventListener("click", () => {
+      $("mOwner").value = cfg?.owner || "";
+      $("mRepo").value = cfg?.repo || "";
+      $("mBranch").value = cfg?.branch || "main";
+      $("mToken").value = "";
+      $("settingsModal").classList.remove("hidden");
+    });
+
+    $("mCloseBtn").addEventListener("click", () => $("settingsModal").classList.add("hidden"));
+
+    $("mSaveBtn").addEventListener("click", async () => {
+      const next = {
+        owner: $("mOwner").value.trim(),
+        repo: $("mRepo").value.trim(),
+        branch: $("mBranch").value.trim() || "main",
+        token: $("mToken").value.trim() || cfg.token
+      };
+      const repoChanged =
+        next.owner !== cfg.owner ||
+        next.repo !== cfg.repo ||
+        next.branch !== cfg.branch;
+      cfg = next;
+      localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+      $("settingsModal").classList.add("hidden");
+      if (repoChanged) {
+        lastArchiveListKey = "";
+        $("dateSelect").value = "latest";
+      }
+      try {
+        await Promise.all([
+          fetchIssue($("dateSelect").value, { forceApply: repoChanged, isManual: true }),
+          loadArchiveDates()
+        ]);
+      } catch (err) {
+        statusMsg = { type: "err", text: err.message };
+        renderStatus();
+      }
+    });
+
+    $("mLogoutBtn").addEventListener("click", () => {
+      localStorage.removeItem(CFG_KEY);
+      localStorage.removeItem(CACHE_KEY);
+      if (metaTimer) {
+        clearTimeout(metaTimer);
+        metaTimer = null;
+      }
+      cfg = null;
+      payload = null;
+      currentKey = "";
+      cachedKey = "";
+      pendingLatest = null;
+      dismissedKey = "";
+      lastArchiveListKey = "";
+      statusMsg = null;
+      $("dateSelect").innerHTML = `<option value="latest">Свежий</option>`;
+      $("settingsModal").classList.add("hidden");
+      renderStatus();
+      showSetup();
+    });
+
+    (async function init() {
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+      cfg = loadCfg();
+      if (!cfg) return showSetup();
+      showApp();
+      try {
+        const cached = localStorage.getItem(CACHE_KEY);
+        if (cached) {
+          payload = JSON.parse(cached);
+          currentKey = issueKey(payload);
+          cachedKey = currentKey;
+          renderBody();
+          setMeta(formatStamp(payload));
+        }
+      } catch {}
+      try {
+        await Promise.all([
+          fetchIssue("latest", { forceApply: false, isManual: false }),
+          loadArchiveDates()
+        ]);
+      } catch (err) {
+        statusMsg = { type: "err", text: payload ? `Показана сохранённая копия. ${err.message}` : err.message };
+        renderStatus();
+      }
+    })();
+  </script>
+</body>
+</html>
 
