@@ -1,0 +1,268 @@
+name: Build Political World Map
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Generate compact offline world-map.json
+        run: |
+          python3 - <<'EOF'
+          import json, math, urllib.request
+
+          W, H = 1000.0, 490.0
+          LAT_MIN, LAT_MAX = -58.0, 82.0
+
+          def miller_raw(lat):
+              c = max(LAT_MIN, min(LAT_MAX, float(lat)))
+              return 1.25 * math.log(math.tan(math.pi / 4.0 + 0.4 * math.radians(c)))
+
+          Y_MAX = miller_raw(LAT_MAX)
+          Y_MIN = miller_raw(LAT_MIN)
+
+          def project(lon, lat):
+              x = ((float(lon) + 180.0) / 360.0) * W
+              y = ((Y_MAX - miller_raw(lat)) / (Y_MAX - Y_MIN)) * H
+              return (x, y)
+
+          def fetch_json(urls):
+              last_err = None
+              for u in urls:
+                  try:
+                      req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
+                      with urllib.request.urlopen(req, timeout=45) as r:
+                          return json.loads(r.read().decode("utf-8"))
+                  except Exception as e:
+                      last_err = e
+                      print(f"Fallback from {u}: {e}")
+              raise last_err
+
+          def get_prop(props, *keys):
+              if not props:
+                  return None
+              low = {k.lower(): v for k, v in props.items()}
+              for k in keys:
+                  val = low.get(k.lower())
+                  if val is not None and str(val).strip() != "":
+                      return val
+              return None
+
+          def rdp(pts, eps):
+              if len(pts) <= 3:
+                  return pts
+              eps2 = eps * eps
+              keep = [False] * len(pts)
+              keep[0] = keep[-1] = True
+              stack = [(0, len(pts) - 1)]
+              while stack:
+                  s, e = stack.pop()
+                  ax, ay = pts[s]
+                  bx, by = pts[e]
+                  dx, dy = bx - ax, by - ay
+                  den = dx * dx + dy * dy
+                  max_d2 = -1.0
+                  idx = -1
+                  for i in range(s + 1, e):
+                      px, py = pts[i]
+                      if den == 0.0:
+                          d2 = (px - ax) ** 2 + (py - ay) ** 2
+                      else:
+                          t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / den))
+                          cx, cy = ax + t * dx, ay + t * dy
+                          d2 = (px - cx) ** 2 + (py - cy) ** 2
+                      if d2 > max_d2:
+                          max_d2 = d2
+                          idx = i
+                  if max_d2 > eps2 and idx != -1:
+                      keep[idx] = True
+                      stack.append((s, idx))
+                      stack.append((idx, e))
+              return [p for p, k in zip(pts, keep) if k]
+
+          def ring_metrics(pts):
+              xs = [p[0] for p in pts]
+              ys = [p[1] for p in pts]
+              area = 0.0
+              n = len(pts)
+              for i in range(n):
+                  x1, y1 = pts[i]
+                  x2, y2 = pts[(i + 1) % n]
+                  area += x1 * y2 - x2 * y1
+              return abs(area) * 0.5, (min(xs), max(xs), min(ys), max(ys))
+
+          def ring_to_path(ring, eps=0.28):
+              if len(ring) < 4:
+                  return None, 0.0, None
+              proj = [project(p[0], p[1]) for p in ring]
+              area, bbox = ring_metrics(proj)
+              if (bbox[1] - bbox[0]) < 1.1 and (bbox[3] - bbox[2]) < 1.1 and area < 0.5:
+                  return None, 0.0, None
+              simp = rdp(proj, eps)
+              if len(simp) < 3:
+                  return None, 0.0, None
+              parts = [f"M{simp[0][0]:.1f} {simp[0][1]:.1f}"]
+              px, py = round(simp[0][0], 1), round(simp[0][1], 1)
+              for x, y in simp[1:]:
+                  rx, ry = round(x, 1), round(y, 1)
+                  if rx != px or ry != py:
+                      parts.append(f"L{rx:.1f} {ry:.1f}")
+                      px, py = rx, ry
+              if len(parts) < 3:
+                  return None, 0.0, None
+              parts.append("Z")
+              return "".join(parts), area, ((bbox[0] + bbox[1]) * 0.5, (bbox[2] + bbox[3]) * 0.5)
+
+          RU_CITIES = {
+              "Moscow": "Москва", "Saint Petersburg": "Санкт-Петербург", "Kyiv": "Киев",
+              "Kiev": "Киев", "Minsk": "Минск", "Warsaw": "Варшава", "Berlin": "Берлин",
+              "Paris": "Париж", "London": "Лондон", "Brussels": "Брюссель",
+              "Washington, D.C.": "Вашингтон", "Washington": "Вашингтон",
+              "New York": "Нью-Йорк", "Los Angeles": "Лос-Анджелес", "Chicago": "Чикаго",
+              "Havana": "Гавана", "Beijing": "Пекин", "Shanghai": "Шанхай",
+              "Hong Kong": "Гонконг", "Taipei": "Тайбэй", "Tokyo": "Токио",
+              "Seoul": "Сеул", "Pyongyang": "Пхеньян", "Tehran": "Тегеран",
+              "Jerusalem": "Иерусалим", "Tel Aviv": "Тель-Авив", "Beirut": "Бейрут",
+              "Damascus": "Дамаск", "Baghdad": "Багдад", "Riyadh": "Эр-Рияд",
+              "Abu Dhabi": "Абу-Даби", "Dubai": "Дубай", "Doha": "Доха",
+              "Cairo": "Каир", "Istanbul": "Стамбул", "Ankara": "Анкара",
+              "Athens": "Афины", "Rome": "Рим", "Madrid": "Мадрид", "Lisbon": "Лиссабон",
+              "Vienna": "Вена", "Zurich": "Цюрих", "Geneva": "Женева", "Bern": "Берн",
+              "Prague": "Прага", "Budapest": "Будапешт", "Belgrade": "Белград",
+              "Bucharest": "Бухарест", "Sofia": "София", "Stockholm": "Стокгольм",
+              "Helsinki": "Хельсинки", "Oslo": "Осло", "Copenhagen": "Копенгаген",
+              "Amsterdam": "Амстердам", "Dublin": "Дублин", "Ottawa": "Оттава",
+              "Toronto": "Торонто", "Mexico City": "Мехико", "Caracas": "Каракас",
+              "Bogota": "Богота", "Bogotá": "Богота", "Lima": "Лима",
+              "Brasilia": "Бразилиа", "Brasília": "Бразилиа", "Rio de Janeiro": "Рио-де-Жанейро",
+              "Sao Paulo": "Сан-Паулу", "São Paulo": "Сан-Паулу", "Buenos Aires": "Буэнос-Айрес",
+              "Santiago": "Сантьяго", "New Delhi": "Нью-Дели", "Mumbai": "Мумбаи",
+              "Islamabad": "Исламабад", "Karachi": "Карачи", "Kabul": "Кабул",
+              "Tashkent": "Ташкент", "Astana": "Астана", "Almaty": "Алматы",
+              "Baku": "Баку", "Yerevan": "Ереван", "Tbilisi": "Тбилиси",
+              "Bangkok": "Бангкок", "Hanoi": "Ханой", "Singapore": "Сингапур",
+              "Jakarta": "Джакарта", "Manila": "Манила", "Sydney": "Сидней",
+              "Canberra": "Канберра", "Melbourne": "Мельбурн", "Auckland": "Окленд",
+              "Johannesburg": "Йоханнесбург", "Cape Town": "Кейптаун", "Pretoria": "Претория",
+              "Nairobi": "Найроби", "Lagos": "Лагос", "Addis Ababa": "Аддис-Абеба",
+              "Algiers": "Алжир", "Rabat": "Рабат", "Tunis": "Тунис", "Tripoli": "Триполи",
+              "Khartoum": "Хартум", "Novosibirsk": "Новосибирск", "Vladivostok": "Владивосток",
+              "Yekaterinburg": "Екатеринбург", "Kazan": "Казань", "Odesa": "Одесса",
+              "Kharkiv": "Харьков", "Sanaa": "Сана", "Amman": "Амман"
+          }
+
+          countries_raw = fetch_json([
+              "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson",
+              "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson",
+          ])
+
+          countries = []
+          for feat in countries_raw.get("features") or []:
+              props = feat.get("properties") or {}
+              iso = str(get_prop(props, "ISO_A2", "ISO_A2_EH", "ADM0_A3") or "")
+              admin = str(get_prop(props, "ADMIN", "NAME") or "")
+              if iso.upper() == "AQ" or admin.lower() == "antarctica":
+                  continue
+              name_ru = str(get_prop(props, "NAME_RU", "NAME", "ADMIN") or "").strip()
+              geom = feat.get("geometry") or {}
+              gtype = geom.get("type")
+              coords = geom.get("coordinates") or []
+              polys = [coords] if gtype == "Polygon" else (coords if gtype == "MultiPolygon" else [])
+
+              d_parts = []
+              total_area = 0.0
+              best_area = -1.0
+              best_center = None
+              for poly in polys:
+                  if not poly:
+                      continue
+                  p_str, a, ctr = ring_to_path(poly[0], eps=0.28)
+                  if p_str:
+                      d_parts.append(p_str)
+                      total_area += a
+                      if a > best_area:
+                          best_area = a
+                          best_center = ctr
+              if not d_parts:
+                  continue
+
+              lx = get_prop(props, "LABEL_X")
+              ly = get_prop(props, "LABEL_Y")
+              if lx is not None and ly is not None:
+                  try:
+                      cx, cy = project(float(lx), float(ly))
+                  except Exception:
+                      cx, cy = best_center
+              else:
+                  cx, cy = best_center
+
+              tier = 1 if total_area >= 900 else (2 if total_area >= 120 else 3)
+              countries.append({
+                  "n": name_ru,
+                  "x": round(cx, 1),
+                  "y": round(cy, 1),
+                  "t": tier,
+                  "d": " ".join(d_parts),
+              })
+
+          cities_raw = fetch_json([
+              "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_populated_places.geojson",
+          ])
+
+          cities = []
+          seen_cities = set()
+          for feat in cities_raw.get("features") or []:
+              props = feat.get("properties") or {}
+              geom = feat.get("geometry") or {}
+              coords = geom.get("coordinates") or []
+              if len(coords) < 2:
+                  continue
+              lon, lat = coords[0], coords[1]
+              if lat < LAT_MIN or lat > LAT_MAX:
+                  continue
+              en = str(get_prop(props, "NAME", "NAMEASCII") or "").strip()
+              ru = str(get_prop(props, "NAME_RU") or "").strip()
+              name = RU_CITIES.get(en) or (ru if ru and ru != en else RU_CITIES.get(ru) or en)
+              if not name or name.lower() in seen_cities:
+                  continue
+              seen_cities.add(name.lower())
+              sr = float(get_prop(props, "SCALERANK") or 8)
+              cap = int(float(get_prop(props, "ADM0CAP") or 0))
+              pop = float(get_prop(props, "POP_MAX") or 0)
+              if sr > 7 and not cap and pop < 1_500_000:
+                  continue
+              tier = 1 if (sr <= 2 or (cap == 1 and pop >= 2_500_000) or pop >= 6_000_000) else 2
+              x, y = project(lon, lat)
+              cities.append({
+                  "n": name,
+                  "x": round(x, 1),
+                  "y": round(y, 1),
+                  "t": tier,
+                  "c": cap,
+              })
+
+          out = {"v": 1, "w": int(W), "h": int(H), "countries": countries, "cities": cities}
+          with open("world-map.json", "w", encoding="utf-8") as f:
+              json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+          print(f"Saved world-map.json: {len(countries)} countries, {len(cities)} cities")
+          EOF
+
+      - name: Commit world-map.json
+        run: |
+          git config user.name "Map Builder"
+          git config user.email "actions@users.noreply.github.com"
+          git add world-map.json
+          git diff --staged --quiet || git commit -m "Build offline political world map"
+          git push
