@@ -816,7 +816,7 @@
     const READ_KEY = "reader_read_v3";
     const MAP_OPEN_KEY = "reader_map_open_v3";
     const IDB_NAME = "reader_store_v2";
-    const AUTO_CHECK_MS = 60 * 1000;
+    const AUTO_CHECK_MS = 20 * 1000;
 
     const MAP_W = 1000, MAP_H = 490;
     const millerRaw = lat => {
@@ -1082,7 +1082,16 @@
       if (!d) return "";
       return JSON.stringify([d.date, d.updated_utc, d.version || 1, d.ai_digests]);
     }
-    function formatStamp(d) { return (d && (d.updated_utc || d.date)) || ""; }
+    function formatStamp(d) {
+      const raw = d && (d.updated_utc || d.date);
+      if (!raw) return "";
+      const m = String(raw).match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})\s+UTC$/i);
+      if (!m) return raw;
+      const dt = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]));
+      if (Number.isNaN(dt.getTime())) return raw;
+      const p = n => String(n).padStart(2, "0");
+      return `${p(dt.getDate())}.${p(dt.getMonth() + 1)} · ${p(dt.getHours())}:${p(dt.getMinutes())}`;
+    }
     function setMeta(text, revertMs = 0) {
       if (metaTimer) { clearTimeout(metaTimer); metaTimer = null; }
       $("updatedMeta").textContent = text;
@@ -1376,7 +1385,7 @@
       if (!svg) return;
       applyMapCam();
 
-      let mode = null; // "pan" | "pinch"
+      let mode = null;
       let startPt = null;
       let startCam = null;
       let startDist = 0;
@@ -1445,7 +1454,6 @@
         }
       });
 
-      /* Desktop mouse pan & wheel zoom */
       let mouseDown = false;
       svg.addEventListener("mousedown", e => {
         if (e.button !== 0) return;
@@ -2335,34 +2343,29 @@
         const nextKey = issueKey(data);
         if (target === "latest") await saveLatestCache(data);
 
-        if (!payload || forceApply) {
+        if (payload && nextKey === currentKey) {
+          if (target === "latest") { pendingLatest = null; $("updateBar").classList.add("hidden"); }
+          setMeta(isManual ? `Актуально · ${formatStamp(payload)}` : formatStamp(payload), isManual ? 2200 : 0);
+          return;
+        }
+
+        const sheetOpen = $("sheet").classList.contains("open");
+        if (!payload || (forceApply && !sheetOpen) || target !== "latest") {
           payload = data;
           currentKey = nextKey;
           pendingLatest = null;
           $("updateBar").classList.add("hidden");
           rebuildGlossary(payload);
           renderBody();
-          setMeta(formatStamp(payload));
+          setMeta(target === "latest" ? `Обновлено · ${formatStamp(payload)}` : formatStamp(payload), 2500);
           return;
         }
-        if (nextKey === currentKey) {
-          if (target === "latest") { pendingLatest = null; $("updateBar").classList.add("hidden"); }
-          setMeta(isManual ? `Без изменений · ${formatStamp(payload)}` : formatStamp(payload), isManual ? 2500 : 0);
-          return;
-        }
-        if (target === "latest") {
-          pendingLatest = data;
-          setMeta(formatStamp(payload));
-          if (nextKey !== dismissedKey) {
-            $("updateSub").textContent = formatStamp(data);
-            $("updateBar").classList.remove("hidden");
-          }
-        } else {
-          payload = data;
-          currentKey = nextKey;
-          rebuildGlossary(payload);
-          renderBody();
-          setMeta(formatStamp(payload));
+
+        pendingLatest = data;
+        setMeta(formatStamp(payload));
+        if (nextKey !== dismissedKey) {
+          $("updateSub").textContent = formatStamp(data);
+          $("updateBar").classList.remove("hidden");
         }
       } catch (err) {
         if (seq !== fetchSeq) return;
@@ -2435,7 +2438,7 @@
     $("refreshBtn").addEventListener("click", async () => {
       try {
         await Promise.all([
-          fetchIssue($("dateSelect").value, { forceApply: false, isManual: true }),
+          fetchIssue($("dateSelect").value, { forceApply: true, isManual: true }),
           loadArchiveDates()
         ]);
       } catch (err) {
@@ -2452,7 +2455,7 @@
         Date.now() - lastCheckAt < AUTO_CHECK_MS
       ) return;
       Promise.all([
-        fetchIssue("latest", { forceApply: false, isManual: false }),
+        fetchIssue("latest", { forceApply: true, isManual: false }),
         loadArchiveDates()
       ]).catch(() => {
         if (payload) setMeta(`Нет связи · ${formatStamp(payload)}`);
@@ -2501,7 +2504,7 @@
       if (repoChanged) { lastArchiveListKey = ""; $("dateSelect").value = "latest"; }
       try {
         await Promise.all([
-          fetchIssue($("dateSelect").value, { forceApply: repoChanged, isManual: true }),
+          fetchIssue($("dateSelect").value, { forceApply: true, isManual: true }),
           loadArchiveDates()
         ]);
       } catch (err) {
@@ -2555,7 +2558,7 @@
       }
       try {
         await Promise.all([
-          fetchIssue("latest", { forceApply: !payload, isManual: false }),
+          fetchIssue("latest", { forceApply: true, isManual: false }),
           loadArchiveDates()
         ]);
       } catch (err) {
