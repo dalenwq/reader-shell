@@ -1,4 +1,4 @@
-const CACHE = "reader-shell-v6";
+const CACHE = "reader-shell-v7";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", event => {
