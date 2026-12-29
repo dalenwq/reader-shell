@@ -1,4 +1,4 @@
-const CACHE = "reader-shell-v7";
+const CACHE = "reader-shell-v8";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", event => {
@@ -19,8 +19,10 @@ self.addEventListener("fetch", event => {
   event.respondWith(
     fetch(req)
       .then(res => {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+        }
         return res;
       })
       .catch(() => caches.match(req).then(r => r || caches.match("./index.html")))
