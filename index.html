@@ -21,6 +21,7 @@
       --muted: #8a97ad;
       --accent: #4ea1ff;
       --teal: #2dd4bf;
+      --cyan: #38bdf8;
       --ok: #34d399;
       --warn: #f59e0b;
       --red: #ff5d5d;
@@ -29,6 +30,7 @@
       --nav-h: 66px;
       --spring: cubic-bezier(0.22, 1, 0.36, 1);
     }
+    body[data-tab="tech_econ"] { --tab-glow: rgba(56,189,248,.14); --accent: #38bdf8; }
     body[data-tab="science"] { --tab-glow: rgba(45,212,191,.13); --accent: #2dd4bf; }
     body[data-tab="universities_exit"] { --tab-glow: rgba(167,139,250,.13); --accent: #a78bfa; }
     body[data-tab="weekly"] { --tab-glow: rgba(245,158,11,.12); --accent: #f59e0b; }
@@ -63,7 +65,7 @@
       gap: 8px; max-width: 820px; margin: 0 auto;
     }
     .brand { font-size: 16.5px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .meta { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 155px; }
+    .meta { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 165px; }
     .actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
     select.date-sel {
       background: var(--surface); color: var(--text);
@@ -237,17 +239,11 @@
     .map-pin.is-active .pin-ring { animation: mapPulse 1.7s ease-out infinite; stroke-width: 1.7; }
     .map-pin.is-active .pin-core { stroke: #fff; stroke-width: 1.8; }
 
-    .m-pin-tag {
-      opacity: 0; pointer-events: none; transition: opacity .2s ease;
-    }
+    .m-pin-tag { opacity: 0; pointer-events: none; transition: opacity .2s ease; }
     .map-pin.is-active .m-pin-tag, .world-svg.z-pins .m-pin-tag { opacity: 1; }
-    .m-pin-tag rect {
-      fill: rgba(7,11,18,.88); stroke: rgba(255,255,255,.22); stroke-width: .9;
-    }
+    .m-pin-tag rect { fill: rgba(7,11,18,.88); stroke: rgba(255,255,255,.22); stroke-width: .9; }
     .map-pin.is-active .m-pin-tag rect { stroke: #fff; fill: rgba(11,17,28,.96); }
-    .m-pin-tag text {
-      font-size: 9.2px; font-weight: 800; fill: #f5f8ff; dominant-baseline: central;
-    }
+    .m-pin-tag text { font-size: 9.2px; font-weight: 800; fill: #f5f8ff; dominant-baseline: central; }
 
     .map-hud {
       position: absolute; right: 8px; bottom: 8px; z-index: 4;
@@ -280,6 +276,125 @@
       position: absolute; inset: 0; display: grid; place-items: center;
       text-align: center; padding: 14px; pointer-events: none;
       font-size: 12px; color: var(--muted);
+    }
+
+    /* === DETECTIVE CONSEQUENCE WEB BOARD === */
+    .board-card {
+      background: linear-gradient(180deg, rgba(14,19,30,.98), rgba(8,11,18,.99));
+      border: 1px solid var(--line-strong); border-radius: 18px;
+      padding: 10px 11px; margin-bottom: 14px; overflow: hidden;
+    }
+    .board-card.is-fullscreen {
+      position: fixed; inset: 0; z-index: 42; margin: 0; border-radius: 0; border: 0;
+      padding: calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+      display: flex; flex-direction: column;
+      background: #05080f;
+    }
+    .board-stage {
+      position: relative; width: 100%; height: clamp(390px, 56dvh, 520px);
+      border-radius: 13px; overflow: hidden;
+      background-color: #060911;
+      background-image:
+        radial-gradient(circle at 50% 45%, rgba(245,158,11,.055), transparent 64%),
+        linear-gradient(rgba(255,255,255,.038) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.038) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px, 28px 28px;
+      border: 1px solid rgba(255,255,255,.08);
+      touch-action: none; user-select: none; -webkit-user-select: none;
+      cursor: grab;
+    }
+    .board-stage:active { cursor: grabbing; }
+    .board-card.is-fullscreen .board-stage { flex: 1; height: auto; }
+
+    .board-canvas {
+      position: absolute; top: 0; left: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+    .board-edges {
+      position: absolute; top: 0; left: 0;
+      overflow: visible; pointer-events: none; z-index: 1;
+    }
+    .b-edge {
+      fill: none; stroke-width: 2.2; stroke-linecap: round;
+      opacity: .72; transition: opacity .22s ease, stroke-width .22s ease;
+    }
+    .b-edge.is-dashed { stroke-dasharray: 7 5; }
+    .b-edge.is-dim { opacity: .1; }
+    .b-edge.is-hot { opacity: 1; stroke-width: 3.1; filter: drop-shadow(0 0 6px currentColor); }
+    .b-edge-lbl {
+      transition: opacity .22s ease;
+    }
+    .b-edge-lbl.is-dim { opacity: .08; }
+    .b-edge-lbl rect {
+      fill: rgba(7,11,18,.92); stroke: rgba(255,255,255,.16); stroke-width: .9;
+    }
+    .b-edge-lbl text {
+      font-size: 9.5px; font-weight: 750; fill: #d7e2f2;
+      dominant-baseline: central; text-anchor: middle;
+    }
+
+    .board-nodes { position: relative; z-index: 2; }
+    .b-node {
+      position: absolute; width: 198px; text-align: left;
+      padding: 16px 11px 10px; border-radius: 12px;
+      background: linear-gradient(165deg, rgba(21,29,44,.97), rgba(11,16,26,.98));
+      border: 1px solid rgba(255,255,255,.15);
+      border-top: 2.5px solid var(--nc, var(--accent));
+      color: var(--text); cursor: pointer;
+      box-shadow: 0 12px 26px rgba(0,0,0,.55);
+      transform: rotate(var(--tilt, 0deg));
+      transition: opacity .22s ease, border-color .22s ease, box-shadow .22s ease, transform .22s var(--spring);
+    }
+    .b-node::before {
+      content: ""; position: absolute; top: 5px; left: 50%; transform: translateX(-50%);
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--nc, var(--red));
+      box-shadow: 0 0 0 2px #070b12, 0 0 10px var(--nc, var(--red));
+    }
+    .b-node.is-bet {
+      border-style: dashed;
+      background: linear-gradient(165deg, rgba(32,26,18,.96), rgba(15,14,18,.98));
+    }
+    .b-node.is-dim { opacity: .2; }
+    .b-node.is-linked {
+      opacity: 1; border-color: var(--nc, var(--accent));
+      box-shadow: 0 14px 30px rgba(0,0,0,.7), 0 0 0 1px var(--nc, var(--accent));
+    }
+    .b-node.is-selected {
+      opacity: 1; z-index: 6;
+      transform: rotate(0deg) scale(1.04);
+      border-color: #fff;
+      box-shadow: 0 18px 36px rgba(0,0,0,.82), 0 0 18px rgba(255,255,255,.16);
+    }
+    .b-node-meta {
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      font-size: 9px; font-weight: 850; letter-spacing: .06em; text-transform: uppercase;
+      color: var(--nc, var(--muted)); margin-bottom: 4px;
+    }
+    .b-node-title {
+      font-size: 12.5px; font-weight: 800; line-height: 1.24; color: #f2f6fd;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .b-node-sub {
+      margin-top: 4px; font-size: 10.5px; color: var(--muted); line-height: 1.28;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+
+    .board-legend {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      font-size: 10.5px; color: var(--muted); margin-top: 7px;
+    }
+    .board-legend span { display: inline-flex; align-items: center; gap: 4px; }
+    .board-legend i { width: 12px; height: 2px; display: inline-block; border-radius: 2px; }
+    .board-sel-bar {
+      margin-top: 8px; padding: 9px 11px; border-radius: 13px;
+      background: var(--surface-2); border: 1px solid var(--line-strong);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-shrink: 0;
+    }
+    .board-sel-bar.empty-sel {
+      color: var(--muted); font-size: 11.5px; padding: 7px 11px;
     }
 
     /* === KEYNOTE DECK === */
@@ -430,6 +545,7 @@
       border: 1px solid transparent; text-transform: uppercase; backdrop-filter: blur(8px);
     }
     .b-blue { background: rgba(78,161,255,.18); color: #9bcaff; border-color: rgba(78,161,255,.4); }
+    .b-cyan { background: rgba(56,189,248,.18); color: #8fe0ff; border-color: rgba(56,189,248,.42); }
     .b-teal { background: rgba(45,212,191,.16); color: #7ff3e3; border-color: rgba(45,212,191,.38); }
     .b-ok { background: rgba(52,211,153,.16); color: #84f3c5; border-color: rgba(52,211,153,.4); }
     .b-warn { background: rgba(245,158,11,.16); color: #fcd279; border-color: rgba(245,158,11,.42); }
@@ -465,7 +581,7 @@
     .ecard-title { font-size: 15.5px; font-weight: 800; line-height: 1.25; margin: 0 0 5px; letter-spacing: -.015em; }
     .ecard-tldr { font-size: 13px; color: #c4d0e2; margin: 0; line-height: 1.42; }
 
-    /* === FILTER CHIPS, DEADLINES, MONITOR === */
+    /* === FILTER CHIPS, CUSTOM RADAR, DEADLINES, MONITOR === */
     .chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 6px; margin-bottom: 8px; }
     .chips::-webkit-scrollbar { display: none; }
     .chip {
@@ -474,6 +590,32 @@
       color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .chip.active { background: var(--accent); color: #070a10; border-color: transparent; }
+
+    .radar-editor {
+      background: var(--surface); border: 1px solid rgba(167,139,250,.32);
+      border-radius: 15px; padding: 11px 13px; margin-bottom: 12px;
+    }
+    .radar-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 9px; }
+    .rtag {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 9px; border-radius: 99px;
+      background: rgba(167,139,250,.15); border: 1px solid rgba(167,139,250,.38);
+      color: #dfd2ff; font-size: 11.5px; font-weight: 700;
+    }
+    .rtag button {
+      border: 0; background: none; color: #cbb6ff; cursor: pointer;
+      padding: 0; font-size: 14px; line-height: 1;
+    }
+    .radar-add-row { display: flex; gap: 7px; }
+    .radar-add-row input {
+      flex: 1; padding: 8px 10px; border-radius: 9px;
+      border: 1px solid var(--line-strong); background: var(--bg);
+      color: var(--text); font-size: 13px;
+    }
+    .radar-add-row button {
+      border: 0; border-radius: 9px; padding: 0 13px;
+      background: var(--accent); color: #070a10; font-weight: 800; font-size: 12.5px; cursor: pointer;
+    }
 
     .deadline-box {
       background: linear-gradient(135deg, rgba(167,139,250,.14), rgba(14,19,29,.95));
@@ -499,7 +641,7 @@
     }
     .mon-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
 
-    /* === WEEKLY PREDICTIONS & SVG GRAPH === */
+    /* === WEEKLY PREDICTIONS & CLASSIC CHAINS === */
     .week-head {
       background: linear-gradient(135deg, rgba(245,158,11,.16), rgba(14,19,29,.95));
       border: 1px solid rgba(245,158,11,.38); border-radius: 18px;
@@ -550,6 +692,21 @@
     .g-label { font-size: 13.5px; font-weight: 750; line-height: 1.25; }
     .g-arrow { font-size: 15px; color: var(--muted); flex-shrink: 0; }
     .edge-path { fill: none; stroke-width: 2.2; stroke-linecap: round; transition: stroke-dashoffset .75s var(--spring); }
+
+    /* === CHRONICLE TIMELINE IN SHEET === */
+    .timeline-list { position: relative; padding-left: 14px; margin-top: 6px; }
+    .timeline-list::before {
+      content: ""; position: absolute; left: 4px; top: 5px; bottom: 5px; width: 1.5px;
+      background: rgba(78,161,255,.32);
+    }
+    .tl-item { position: relative; padding-bottom: 9px; }
+    .tl-item:last-child { padding-bottom: 0; }
+    .tl-item::before {
+      content: ""; position: absolute; left: -13px; top: 5px; width: 7px; height: 7px;
+      border-radius: 50%; background: var(--accent); box-shadow: 0 0 6px var(--accent);
+    }
+    .tl-date { font-size: 10.5px; font-weight: 800; color: var(--muted); letter-spacing: .03em; }
+    .tl-text { font-size: 13px; color: #dbe5f3; line-height: 1.4; }
 
     /* === GLOSSARY, SHEET, MODAL === */
     button.term {
@@ -665,16 +822,17 @@
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
       height: calc(var(--nav-h) + env(safe-area-inset-bottom));
       padding-bottom: env(safe-area-inset-bottom);
-      background: rgba(6,8,13,.9); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, 1fr);
+      background: rgba(6,8,13,.92); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(5, 1fr);
     }
     .tab-btn {
       background: none; border: 0; color: var(--muted);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 4px; font-size: 10.5px; font-weight: 700; cursor: pointer; transition: color .2s, transform .15s var(--spring);
+      gap: 3px; font-size: 10px; font-weight: 700; cursor: pointer;
+      transition: color .2s, transform .15s var(--spring); padding: 0 2px;
     }
     .tab-btn:active { transform: scale(.92); }
-    .tab-btn svg { width: 20px; height: 20px; }
+    .tab-btn svg { width: 19px; height: 19px; }
     .tab-btn.active { color: var(--accent); }
 
     .setup-wrap { max-width: 440px; margin: 28px auto; padding: 0 14px; }
@@ -716,7 +874,7 @@
       </div>
     </div>
     <div id="searchWrap" class="search-bar hidden">
-      <input id="searchInput" type="search" autocomplete="off" placeholder="Поиск по всем разделам, вузам, терминам…">
+      <input id="searchInput" type="search" autocomplete="off" placeholder="Поиск по всем разделам, ИИ, вузам, терминам…">
       <button id="searchClear" class="mini-close" aria-label="Закрыть поиск">×</button>
     </div>
   </header>
@@ -778,17 +936,21 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
       <span>Мир</span>
     </button>
+    <button class="tab-btn" data-tab="tech_econ">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 15h3M1 9h3M1 15h3"/></svg>
+      <span>Тех/ИИ</span>
+    </button>
     <button class="tab-btn" data-tab="science">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v6l-5.5 9.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-3.5L14 8V2"/><path d="M8.5 2h7"/><path d="M7 15h10"/></svg>
       <span>Наука</span>
     </button>
     <button class="tab-btn" data-tab="universities_exit">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-      <span>Вузы</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
+      <span>Радар</span>
     </button>
     <button class="tab-btn" data-tab="weekly">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="12" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8.5 7l7 4M15.5 13l-7 4"/></svg>
-      <span>Связи</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M7 7l10 0M6.4 7.8 10.7 16M17.6 7.8 13.3 16"/></svg>
+      <span>Сетка</span>
     </button>
   </nav>
 
@@ -812,9 +974,10 @@
   <script>
     const CFG_KEY = "reader_cfg_v1";
     const CACHE_KEY = "reader_cache_v1";
-    const MODE_KEY = "reader_modes_v2";
+    const MODE_KEY = "reader_modes_v3";
     const READ_KEY = "reader_read_v3";
     const MAP_OPEN_KEY = "reader_map_open_v3";
+    const RADAR_KEY = "reader_custom_radar_v1";
     const IDB_NAME = "reader_store_v2";
     const AUTO_CHECK_MS = 20 * 1000;
 
@@ -833,16 +996,21 @@
 
     const TAB_TITLES = {
       geopolitics: "Мир и конфликты",
+      tech_econ: "ИИ, технологии и экономика",
       science: "Наука",
-      universities_exit: "Вузы, санкции и выезд",
-      weekly: "Связи недели"
+      universities_exit: "Радар: вузы и темы",
+      weekly: "Сетка последствий"
     };
     const BADGE_CLASS = {
       "КОНФЛИКТ": "b-red",
       "ГЕОПОЛИТИКА": "b-blue",
       "ЦИФРА/ПРАВО": "b-violet",
+      "ИИ": "b-cyan",
+      "ИИ И МОДЕЛИ": "b-cyan",
       "ЭКОНОМИКА": "b-warn",
-      "ТЕХНОЛОГИИ": "b-teal",
+      "РЫНКИ": "b-warn",
+      "ТЕХНОЛОГИИ": "b-cyan",
+      "КИБЕР/ПРИВАТНОСТЬ": "b-violet",
       "НОВОЕ": "b-teal",
       "РАЗВИТИЕ": "b-warn",
       "ЭСКАЛАЦИЯ": "b-red",
@@ -854,7 +1022,7 @@
       "ПСИХОЛОГИЯ": "b-warn",
       "РЕЦЕНЗИРУЕМЫЙ ЖУРНАЛ": "b-ok",
       "РАННЯЯ СТАДИЯ": "b-warn",
-      "МИССИЯ/ТЕХНОЛОГИЯ": "b-blue",
+      "МИССИЯ/ТЕХНОЛОГИЯ": "b-cyan",
       "ПРИНЯТО": "b-ok",
       "САНКЦИИ": "b-red",
       "ВУЗЫ РФ": "b-blue",
@@ -867,32 +1035,50 @@
       "СБЫЛОСЬ": "b-ok",
       "МИМО": "b-red",
       "АКТИВЕН": "b-warn",
-      "В ПРОЦЕССЕ": "b-blue"
+      "В ПРОЦЕССЕ": "b-blue",
+      "СТАВКА": "b-warn",
+      "СДВИГ": "b-warn"
     };
     const COVER_PALETTE = [
       ["rgba(78,161,255,.36)", "rgba(45,212,191,.2)"],
       ["rgba(255,93,93,.34)", "rgba(245,158,11,.18)"],
-      ["rgba(167,139,250,.36)", "rgba(78,161,255,.2)"],
+      ["rgba(56,189,248,.36)", "rgba(167,139,250,.2)"],
       ["rgba(52,211,153,.32)", "rgba(78,161,255,.18)"],
       ["rgba(245,158,11,.32)", "rgba(255,93,93,.18)"]
     ];
+    const STOP_WORDS = new Set([
+      "чтобы", "когда", "после", "через", "также", "может", "будет", "будут",
+      "более", "между", "новых", "новые", "новый", "новая", "против", "этого",
+      "этом", "всего", "около", "которые", "которая", "который", "время", "страны",
+      "стран", "власти", "заявил", "заявили", "сообщил", "сообщили", "могут",
+      "приведет", "привести", "усиливает", "влияние", "уровень", "система"
+    ]);
+    const DEFAULT_RADAR_TAGS = ["МГУ", "СПбГУ", "ВГУ", "РХТУ", "ИИ", "VPN", "виза"];
 
     let cfg = null;
     let payload = null;
     let worldMapData = null;
     let worldMapFailed = false;
+    let chronicleSnapshots = [];
     let currentKey = "";
     let pendingLatest = null;
     let dismissedKey = "";
     let lastArchiveListKey = "";
     let activeTab = "geopolitics";
+    let geoFilter = "ALL";
+    let techFilter = "ALL";
+    let sciFilter = "ALL";
     let uniFilter = "ALL";
+    let boardFilter = "ALL";
     let clashOnly = false;
     let mapExpanded = true;
     let mapFullscreen = false;
+    let boardFullscreen = false;
+    let radarEditorOpen = false;
+    let customRadarTags = [];
     let searchOpen = false;
     let searchQuery = "";
-    let viewModes = { geopolitics: "deck", science: "deck" };
+    let viewModes = { geopolitics: "deck", tech_econ: "list", science: "deck", weekly: "board" };
     let readSet = new Set();
     let statusMsg = null;
     let fetchSeq = 0;
@@ -910,6 +1096,16 @@
     let mapCam = { s: 1, tx: 0, ty: 0 };
     let mapAnimId = 0;
     let mapMoved = false;
+
+    /* Detective board state */
+    let boardGraph = null;
+    let boardCam = { s: 0.72, tx: 12, ty: 12 };
+    let boardAnimId = 0;
+    let boardMoved = false;
+    let boardSelectedId = null;
+
+    /* Single global pointer drag coordinator (prevents duplicate listeners) */
+    let activeDrag = null;
 
     const $ = id => document.getElementById(id);
 
@@ -931,6 +1127,21 @@
       }
     }
 
+    /* === CUSTOM RADAR TAGS === */
+    function loadRadarTags() {
+      try {
+        const raw = localStorage.getItem(RADAR_KEY);
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) { customRadarTags = arr.filter(Boolean); return; }
+        }
+      } catch {}
+      customRadarTags = [...DEFAULT_RADAR_TAGS];
+    }
+    function saveRadarTags() {
+      try { localStorage.setItem(RADAR_KEY, JSON.stringify(customRadarTags)); } catch {}
+    }
+
     /* === READ MEMORY === */
     function loadReadSet() {
       try {
@@ -939,12 +1150,12 @@
       } catch { readSet = new Set(); }
     }
     function cardReadKey(kind, c) {
-      return `${kind}:${String(c?.title || c?.label || "").trim().toLowerCase().slice(0, 64)}`;
+      return `${kind}:${String(c?.title || c?.label || c?.claim || "").trim().toLowerCase().slice(0, 64)}`;
     }
     function markRead(rkey) {
       if (!rkey || readSet.has(rkey)) return;
       readSet.add(rkey);
-      const arr = [...readSet].slice(-220);
+      const arr = [...readSet].slice(-260);
       readSet = new Set(arr);
       try { localStorage.setItem(READ_KEY, JSON.stringify(arr)); } catch {}
       document.querySelectorAll(`[data-rkey="${CSS.escape(rkey)}"]`).forEach(el => el.classList.add("is-read"));
@@ -955,7 +1166,7 @@
       }
     }
 
-    /* === SAFE INDEXEDDB === */
+    /* === SAFE INDEXEDDB & STORY CHRONICLE === */
     function openDB() {
       return new Promise((resolve, reject) => {
         if (!("indexedDB" in window)) return reject(new Error("no idb"));
@@ -996,6 +1207,97 @@
           tx.onerror = () => res();
         });
       } catch {}
+    }
+
+    function wordStems(str) {
+      const m = String(str || "").toLowerCase().match(/[a-zа-яё0-9]{4,}/g) || [];
+      const out = new Set();
+      for (const w of m) {
+        if (STOP_WORDS.has(w)) continue;
+        out.add(w.length >= 6 ? w.slice(0, 5) : w);
+      }
+      return out;
+    }
+
+    async function recordChronicle(data) {
+      if (!data || !data.structured) return;
+      const stamp = data.updated_utc || data.date || "";
+      if (!stamp) return;
+      const entries = [];
+      for (const k of ["geopolitics", "tech_econ", "science", "universities_exit"]) {
+        const cards = data.structured?.[k]?.cards;
+        if (!Array.isArray(cards)) continue;
+        for (const c of cards) {
+          if (!c?.title) continue;
+          entries.push({
+            kind: k === "universities_exit" ? "uni" : k,
+            title: String(c.title).slice(0, 120),
+            region: String(c.region || "").slice(0, 40),
+            status: String(c.status || c.tag || ""),
+            delta: String(c.delta || "").slice(0, 180),
+            tldr: String(c.tldr || "").slice(0, 180)
+          });
+        }
+      }
+      if (!entries.length) return;
+      let list = await idbGet("chronicle_v1");
+      if (!Array.isArray(list)) list = [];
+      list = list.filter(s => s && s.stamp !== stamp);
+      list.push({ stamp, entries });
+      list = list.slice(-24);
+      chronicleSnapshots = list;
+      await idbSet("chronicle_v1", list);
+    }
+
+    function findStoryChronicle(kind, data) {
+      if (Array.isArray(data?.timeline) && data.timeline.length) {
+        return data.timeline.map(t => ({
+          when: t.date || t.when || "",
+          status: t.status || "",
+          text: t.text || t.event || t.summary || ""
+        })).filter(x => x.text);
+      }
+      if (!chronicleSnapshots.length || !data?.title) return [];
+      const curStamp = payload?.updated_utc || payload?.date || "";
+      const baseStems = wordStems(`${data.title} ${data.region || ""}`);
+      if (baseStems.size < 2) return [];
+      const regLow = String(data.region || "").trim().toLowerCase();
+      const hits = [];
+      const seenTxt = new Set([String(data.title).trim().toLowerCase()]);
+
+      for (let i = chronicleSnapshots.length - 1; i >= 0; i--) {
+        const snap = chronicleSnapshots[i];
+        if (!snap || snap.stamp === curStamp) continue;
+        let best = null;
+        let bestScore = 0;
+        for (const e of snap.entries || []) {
+          if (e.kind !== kind && !(kind === "tech_econ" && (e.kind === "geopolitics" || e.kind === "science"))) continue;
+          const es = wordStems(`${e.title} ${e.region || ""}`);
+          let inter = 0;
+          for (const w of baseStems) if (es.has(w)) inter++;
+          const union = baseStems.size + es.size - inter;
+          const jac = union ? inter / union : 0;
+          const regMatch = regLow && e.region && e.region.toLowerCase() === regLow && inter >= 2;
+          const score = regMatch ? Math.max(jac, 0.42) : jac;
+          if (score >= 0.34 && score > bestScore) {
+            bestScore = score;
+            best = e;
+          }
+        }
+        if (best) {
+          const key = best.title.trim().toLowerCase();
+          if (!seenTxt.has(key)) {
+            seenTxt.add(key);
+            hits.push({
+              when: formatRawStamp(snap.stamp),
+              status: best.status,
+              text: best.delta ? `${best.title} — ${best.delta}` : best.title
+            });
+            if (hits.length >= 5) break;
+          }
+        }
+      }
+      return hits;
     }
 
     /* === ESCAPE & GLOSSARY === */
@@ -1077,13 +1379,12 @@
         </div>`;
     }
 
-    /* === ISSUE KEY & DIAGNOSTIC GITHUB API === */
+    /* === ISSUE KEY, LOCAL TIME & GITHUB API === */
     function issueKey(d) {
       if (!d) return "";
       return JSON.stringify([d.date, d.updated_utc, d.version || 1, d.ai_digests]);
     }
-    function formatStamp(d) {
-      const raw = d && (d.updated_utc || d.date);
+    function formatRawStamp(raw) {
       if (!raw) return "";
       const m = String(raw).match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})\s+UTC$/i);
       if (!m) return raw;
@@ -1091,6 +1392,9 @@
       if (Number.isNaN(dt.getTime())) return raw;
       const p = n => String(n).padStart(2, "0");
       return `${p(dt.getDate())}.${p(dt.getMonth() + 1)} · ${p(dt.getHours())}:${p(dt.getMinutes())}`;
+    }
+    function formatStamp(d) {
+      return formatRawStamp(d && (d.updated_utc || d.date));
     }
     function setMeta(text, revertMs = 0) {
       if (metaTimer) { clearTimeout(metaTimer); metaTimer = null; }
@@ -1391,7 +1695,6 @@
       let startDist = 0;
       let startMid = null;
       let totalMove = 0;
-
       const dist2 = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
 
       svg.addEventListener("touchstart", e => {
@@ -1454,31 +1757,19 @@
         }
       });
 
-      let mouseDown = false;
       svg.addEventListener("mousedown", e => {
         if (e.button !== 0) return;
         if (mapAnimId) { cancelAnimationFrame(mapAnimId); mapAnimId = 0; }
-        mouseDown = true;
-        totalMove = 0;
         mapMoved = false;
-        startPt = svgCoords(svg, e.clientX, e.clientY);
-        startCam = { ...mapCam };
+        activeDrag = {
+          type: "map",
+          svg,
+          startPt: svgCoords(svg, e.clientX, e.clientY),
+          startCam: { ...mapCam },
+          moved: 0
+        };
       });
-      window.addEventListener("mousemove", e => {
-        if (!mouseDown) return;
-        const cur = svgCoords(svg, e.clientX, e.clientY);
-        const dx = cur.x - startPt.x;
-        const dy = cur.y - startPt.y;
-        totalMove += Math.abs(dx) + Math.abs(dy);
-        if (totalMove > 6) mapMoved = true;
-        mapCam = clampCam(startCam.s, startCam.tx + dx, startCam.ty + dy);
-        applyMapCam();
-      });
-      window.addEventListener("mouseup", () => {
-        if (!mouseDown) return;
-        mouseDown = false;
-        setTimeout(() => { mapMoved = false; }, 60);
-      });
+
       svg.addEventListener("wheel", e => {
         e.preventDefault();
         const pt = svgCoords(svg, e.clientX, e.clientY);
@@ -1526,6 +1817,640 @@
       if (c) highlightCountryAt(c.lon, c.lat);
     }
 
+    /* === DETECTIVE CONSEQUENCE BOARD ENGINE === */
+    function themeToColor(theme, kind) {
+      const t = String(theme || "").toUpperCase();
+      const k = String(kind || "").toLowerCase();
+      if (k === "bet") return "#f59e0b";
+      if (k === "shift") return "#f59e0b";
+      if (t.includes("КОНФЛИКТ") || t.includes("ГЕОПОЛИТИК")) return k === "effect" ? "#ff5d5d" : (k === "reaction" ? "#f59e0b" : "#4ea1ff");
+      if (t.includes("ТЕХ") || t.includes("ИИ") || t.includes("НАУК")) return "#2dd4bf";
+      if (t.includes("ЭКОНОМ")) return "#f59e0b";
+      if (t.includes("ОБРАЗ") || t.includes("ВУЗ") || t.includes("ПРАВ")) return "#a78bfa";
+      return k === "trigger" ? "#4ea1ff" : (k === "reaction" ? "#f59e0b" : "#34d399");
+    }
+
+    function themeBucket(theme) {
+      const t = String(theme || "").toUpperCase();
+      if (t.includes("ГЕО") || t.includes("КОНФЛИКТ")) return "GEO";
+      if (t.includes("ТЕХ") || t.includes("ИИ") || t.includes("ЭКОНОМ") || t.includes("ЦИФР")) return "TECH";
+      if (t.includes("НАУК")) return "SCI";
+      return "OTHER";
+    }
+
+    function buildDetectiveGraph(wk, filterKey = "ALL") {
+      const nodes = [];
+      const edges = [];
+      const CARD_W = 198, CARD_H = 88;
+
+      if (wk && wk.board && Array.isArray(wk.board.nodes) && wk.board.nodes.length) {
+        const bNodes = wk.board.nodes;
+        const cols = Math.max(3, Math.ceil(Math.sqrt(bNodes.length)));
+        bNodes.forEach((n, i) => {
+          const x = Number.isFinite(Number(n.x)) ? Number(n.x) : 40 + (i % cols) * 255;
+          const y = Number.isFinite(Number(n.y)) ? Number(n.y) : 40 + Math.floor(i / cols) * 165 + ((i % 2) * 28);
+          nodes.push({
+            id: String(n.id || `bn_${i}`),
+            x, y,
+            label: n.label || n.title || "",
+            sub: n.detail || n.summary || "",
+            kind: n.kind || "reaction",
+            theme: n.theme || "СВЯЗЬ",
+            color: themeToColor(n.theme, n.kind),
+            tilt: ((i * 7) % 5 - 2) * 0.65,
+            chainIdx: -1,
+            cardKind: "node",
+            cardData: n
+          });
+        });
+        (wk.board.edges || []).forEach((e, i) => {
+          edges.push({
+            id: `be_${i}`,
+            from: String(e.from),
+            to: String(e.to),
+            label: e.label || "",
+            color: e.color || (e.dashed ? "#f59e0b" : "#ff5d5d"),
+            dashed: Boolean(e.dashed)
+          });
+        });
+        return { nodes, edges, w: 1200, h: 780 };
+      }
+
+      const chains = Array.isArray(wk?.chains) ? wk.chains : [];
+      const shifts = Array.isArray(wk?.shifts) ? wk.shifts : [];
+      const bets = Array.isArray(wk?.predictions_board?.active) ? wk.predictions_board.active : [];
+
+      const visibleChains = chains.filter(ch => {
+        if (filterKey === "ALL" || filterKey === "BETS") return true;
+        return themeBucket(ch.theme) === filterKey;
+      });
+      const chainLastIds = [];
+      const chainStems = [];
+
+      let maxChainCols = 3;
+      visibleChains.forEach((ch, ci) => {
+        const cNodes = Array.isArray(ch.nodes) ? ch.nodes : [];
+        maxChainCols = Math.max(maxChainCols, cNodes.length);
+        const baseY = 48 + ci * 182;
+        const laneStems = wordStems(`${ch.title} ${cNodes.map(n => `${n.label} ${n.detail}`).join(" ")}`);
+        chainStems.push(laneStems);
+
+        let prevId = null;
+        cNodes.forEach((n, ni) => {
+          const nid = `ch_${ci}_${ni}`;
+          const kind = (n.kind || (ni === 0 ? "trigger" : (ni === cNodes.length - 1 ? "effect" : "reaction"))).toLowerCase();
+          const jitterY = (ni % 2 === 1 ? 26 : -14) + ((ci % 2 === 1) ? 10 : 0);
+          const x = 44 + ni * 252 + ((ci % 2 === 1 && ni > 0) ? 18 : 0);
+          const y = Math.max(24, baseY + jitterY);
+          const col = themeToColor(ch.theme, kind);
+
+          nodes.push({
+            id: nid,
+            x, y,
+            label: n.label || "",
+            sub: n.detail || "",
+            kind,
+            kindLabel: kind === "trigger" ? "ИМПУЛЬС" : (kind === "reaction" ? "РЕАКЦИЯ" : "ЭФФЕКТ"),
+            theme: ch.theme || "СВЯЗЬ",
+            color: col,
+            tilt: (((ci * 5 + ni * 3) % 5) - 2) * 0.65,
+            chainIdx: ci,
+            stems: wordStems(`${n.label} ${n.detail}`),
+            cardKind: "node",
+            cardData: { ...n, chainTitle: ch.title, theme: ch.theme, horizon: ch.horizon }
+          });
+
+          if (prevId) {
+            const edgeCol = kind === "effect" ? (themeBucket(ch.theme) === "GEO" ? "#ff5d5d" : col) : "#f59e0b";
+            edges.push({
+              id: `e_${prevId}_${nid}`,
+              from: prevId,
+              to: nid,
+              label: kind === "effect" ? "последствие" : "реакция",
+              color: edgeCol,
+              dashed: false
+            });
+          }
+          prevId = nid;
+        });
+        chainLastIds.push(prevId);
+      });
+
+      const rightColX = 44 + maxChainCols * 252 + 34;
+
+      if (filterKey !== "BETS") {
+        shifts.slice(0, 4).forEach((sh, si) => {
+          const sid = `sh_${si}`;
+          const y = 52 + si * 170 + (si % 2 ? 16 : -8);
+          const shStems = wordStems(`${sh.title} ${sh.changed} ${sh.outlook}`);
+          nodes.push({
+            id: sid,
+            x: rightColX,
+            y,
+            label: sh.title || "",
+            sub: sh.changed || "",
+            kind: "shift",
+            kindLabel: "СДВИГ",
+            theme: "СДВИГ",
+            color: "#f59e0b",
+            tilt: (((si * 3) % 5) - 2) * 0.6,
+            chainIdx: -2,
+            stems: shStems,
+            cardKind: "shift",
+            cardData: sh
+          });
+
+          if (chainLastIds.length) {
+            let bestCi = si % chainLastIds.length;
+            let bestOv = 0;
+            chainStems.forEach((cs, ci) => {
+              let ov = 0;
+              for (const w of shStems) if (cs.has(w)) ov++;
+              if (ov > bestOv) { bestOv = ov; bestCi = ci; }
+            });
+            const srcId = chainLastIds[bestCi];
+            if (srcId) {
+              edges.push({
+                id: `esh_${si}`,
+                from: srcId,
+                to: sid,
+                label: "тренд",
+                color: "#f59e0b",
+                dashed: bestOv === 0
+              });
+            }
+          }
+        });
+      }
+
+      const betColX = (filterKey === "BETS" || !shifts.length) ? rightColX : rightColX + 258;
+      bets.slice(0, 4).forEach((b, bi) => {
+        const bid = `bet_${bi}`;
+        const y = 64 + bi * 174 + (bi % 2 ? -12 : 14);
+        const bStems = wordStems(`${b.claim} ${b.criteria}`);
+        nodes.push({
+          id: bid,
+          x: betColX,
+          y,
+          label: b.claim || "",
+          sub: b.criteria || b.horizon || "",
+          kind: "bet",
+          kindLabel: `СТАВКА · ${b.horizon || "прогноз"}`,
+          theme: "СТАВКА",
+          color: "#38bdf8",
+          tilt: (((bi * 7 + 1) % 5) - 2) * 0.7,
+          chainIdx: -3,
+          stems: bStems,
+          cardKind: "bet",
+          cardData: b
+        });
+
+        let anchorId = null;
+        let bestOv = 0;
+        for (const n of nodes) {
+          if (n.kind === "bet" || !n.stems) continue;
+          let ov = 0;
+          for (const w of bStems) if (n.stems.has(w)) ov++;
+          if (ov > bestOv) { bestOv = ov; anchorId = n.id; }
+        }
+        if (!anchorId && chainLastIds.length) anchorId = chainLastIds[bi % chainLastIds.length];
+        if (anchorId) {
+          edges.push({
+            id: `ebet_${bi}`,
+            from: anchorId,
+            to: bid,
+            label: "гипотеза",
+            color: "#38bdf8",
+            dashed: true
+          });
+        }
+      });
+
+      /* Cross-chain red/dashed web links on shared entities/topics */
+      const crossUsed = new Set();
+      let crossCount = 0;
+      for (let i = 0; i < nodes.length && crossCount < 5; i++) {
+        const a = nodes[i];
+        if (a.chainIdx < 0 || !a.stems) continue;
+        for (let j = i + 1; j < nodes.length && crossCount < 5; j++) {
+          const b = nodes[j];
+          if (b.chainIdx < 0 || b.chainIdx === a.chainIdx || !b.stems) continue;
+          const pairKey = `${Math.min(a.chainIdx, b.chainIdx)}_${Math.max(a.chainIdx, b.chainIdx)}`;
+          if (crossUsed.has(pairKey)) continue;
+          let shared = "";
+          for (const w of a.stems) {
+            if (b.stems.has(w) && w.length >= 5) { shared = w; break; }
+          }
+          if (shared) {
+            crossUsed.add(pairKey);
+            crossCount++;
+            edges.push({
+              id: `cross_${crossCount}`,
+              from: a.id,
+              to: b.id,
+              label: `пересечение`,
+              color: "#ff5d5d",
+              dashed: true
+            });
+          }
+        }
+      }
+
+      let maxX = 800, maxY = 520;
+      for (const n of nodes) {
+        maxX = Math.max(maxX, n.x + CARD_W + 70);
+        maxY = Math.max(maxY, n.y + CARD_H + 80);
+      }
+      return { nodes, edges, w: maxX, h: maxY, cardW: CARD_W, cardH: CARD_H };
+    }
+
+    function applyBoardCam() {
+      const canvas = $("boardCanvas");
+      if (!canvas) return;
+      const { s, tx, ty } = boardCam;
+      canvas.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
+      const zb = $("boardZoomBadge");
+      if (zb) zb.textContent = `${Math.round(s * 100)}%`;
+    }
+
+    function fitBoardToView(animate = false) {
+      const stage = $("boardStage");
+      if (!stage || !boardGraph || !boardGraph.nodes.length) return;
+      const sr = stage.getBoundingClientRect();
+      if (!sr.width || !sr.height) return;
+      const sx = sr.width / boardGraph.w;
+      const sy = sr.height / boardGraph.h;
+      const targetS = Math.max(0.36, Math.min(1.05, Math.min(sx, sy) * 0.96));
+      const targetTx = (sr.width - boardGraph.w * targetS) / 2;
+      const targetTy = (sr.height - boardGraph.h * targetS) / 2;
+      if (!animate) {
+        boardCam = { s: targetS, tx: targetTx, ty: targetTy };
+        applyBoardCam();
+        return;
+      }
+      animateBoardTo(targetS, targetTx, targetTy, 320);
+    }
+
+    function animateBoardTo(s, tx, ty, dur = 320) {
+      if (boardAnimId) cancelAnimationFrame(boardAnimId);
+      const start = { ...boardCam };
+      const t0 = performance.now();
+      const step = now => {
+        const p = Math.min(1, (now - t0) / dur);
+        const e = 1 - Math.pow(1 - p, 3);
+        boardCam = {
+          s: start.s + (s - start.s) * e,
+          tx: start.tx + (tx - start.tx) * e,
+          ty: start.ty + (ty - start.ty) * e
+        };
+        applyBoardCam();
+        if (p < 1) boardAnimId = requestAnimationFrame(step);
+        else boardAnimId = 0;
+      };
+      boardAnimId = requestAnimationFrame(step);
+    }
+
+    function zoomBoardAround(factor, cx, cy) {
+      const stage = $("boardStage");
+      if (!stage) return;
+      const sr = stage.getBoundingClientRect();
+      const fx = Number.isFinite(cx) ? cx : sr.width / 2;
+      const fy = Number.isFinite(cy) ? cy : sr.height / 2;
+      const nextS = Math.max(0.32, Math.min(2.2, boardCam.s * factor));
+      const ratio = nextS / boardCam.s;
+      boardCam = {
+        s: nextS,
+        tx: fx - (fx - boardCam.tx) * ratio,
+        ty: fy - (fy - boardCam.ty) * ratio
+      };
+      applyBoardCam();
+    }
+
+    function updateBoardSelection(nodeId) {
+      boardSelectedId = nodeId || null;
+      const stage = $("boardStage");
+      const bar = $("boardSelBar");
+      if (!stage || !boardGraph) return;
+
+      if (!boardSelectedId) {
+        stage.querySelectorAll(".b-node").forEach(el => el.classList.remove("is-selected", "is-linked", "is-dim"));
+        stage.querySelectorAll(".b-edge").forEach(el => el.classList.remove("is-hot", "is-dim"));
+        stage.querySelectorAll(".b-edge-lbl").forEach(el => el.classList.remove("is-dim"));
+        if (bar) {
+          bar.className = "board-sel-bar empty-sel";
+          bar.innerHTML = `Тап по карточке подсветит её паутину связей · повторный тап откроет разбор`;
+        }
+        return;
+      }
+
+      /* BFS along edges to illuminate full causal web of selected node */
+      const adj = new Map();
+      boardGraph.edges.forEach(e => {
+        if (!adj.has(e.from)) adj.set(e.from, []);
+        if (!adj.has(e.to)) adj.set(e.to, []);
+        adj.get(e.from).push({ to: e.to, eid: e.id });
+        adj.get(e.to).push({ to: e.from, eid: e.id });
+      });
+
+      const linkedNodes = new Set([boardSelectedId]);
+      const hotEdges = new Set();
+      const q = [boardSelectedId];
+      while (q.length) {
+        const cur = q.shift();
+        for (const nb of (adj.get(cur) || [])) {
+          hotEdges.add(nb.eid);
+          if (!linkedNodes.has(nb.to)) {
+            linkedNodes.add(nb.to);
+            q.push(nb.to);
+          }
+        }
+      }
+
+      stage.querySelectorAll(".b-node").forEach(el => {
+        const id = el.dataset.bnode;
+        el.classList.toggle("is-selected", id === boardSelectedId);
+        el.classList.toggle("is-linked", id !== boardSelectedId && linkedNodes.has(id));
+        el.classList.toggle("is-dim", !linkedNodes.has(id));
+      });
+      stage.querySelectorAll(".b-edge").forEach(el => {
+        const hot = hotEdges.has(el.dataset.bedge);
+        el.classList.toggle("is-hot", hot);
+        el.classList.toggle("is-dim", !hot);
+      });
+      stage.querySelectorAll(".b-edge-lbl").forEach(el => {
+        el.classList.toggle("is-dim", !hotEdges.has(el.dataset.bedge));
+      });
+
+      const sel = boardGraph.nodes.find(n => n.id === boardSelectedId);
+      if (bar && sel) {
+        bar.className = "board-sel-bar";
+        bar.innerHTML = `
+          <div style="min-width:0;">
+            <div style="font-size:10px;font-weight:850;color:${sel.color};text-transform:uppercase;letter-spacing:.05em;">${esc(sel.kindLabel || sel.theme)} · связей: ${linkedNodes.size - 1}</div>
+            <div style="font-size:13px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(sel.label)}</div>
+          </div>
+          <button type="button" id="boardOpenBtn" class="open-cta" data-bopen="${esc(sel.regKey)}">Разобрать →</button>`;
+      }
+    }
+
+    function renderDetectiveBoard(wk) {
+      boardGraph = buildDetectiveGraph(wk, boardFilter);
+      boardSelectedId = null;
+      if (!boardGraph.nodes.length) {
+        return `<div class="card"><p class="empty">По этому фильтру узлов на доске нет.</p></div>`;
+      }
+
+      const byId = new Map(boardGraph.nodes.map(n => [n.id, n]));
+      const cw = boardGraph.cardW || 198;
+
+      const edgesMarkup = boardGraph.edges.map(e => {
+        const a = byId.get(e.from);
+        const b = byId.get(e.to);
+        if (!a || !b) return "";
+        const x1 = a.x + cw / 2;
+        const y1 = a.y + 9;
+        const x2 = b.x + cw / 2;
+        const y2 = b.y + 9;
+        const dist = Math.hypot(x2 - x1, y2 - y1);
+        const sag = Math.min(62, Math.max(18, dist * 0.17));
+        const cx = (x1 + x2) / 2;
+        const cy = (y1 + y2) / 2 + sag;
+        const lx = 0.25 * x1 + 0.5 * cx + 0.25 * x2;
+        const ly = 0.25 * y1 + 0.5 * cy + 0.25 * y2;
+        const lbl = e.label || "";
+        const lw = Math.max(46, Math.round(lbl.length * 6.2 + 12));
+        return `
+          <path class="b-edge ${e.dashed ? "is-dashed" : ""}" data-bedge="${esc(e.id)}" stroke="${e.color}" style="color:${e.color};" d="M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}"/>
+          ${lbl ? `<g class="b-edge-lbl" data-bedge="${esc(e.id)}" transform="translate(${lx.toFixed(1)},${ly.toFixed(1)})"><rect x="${(-lw / 2).toFixed(1)}" y="-9" width="${lw}" height="18" rx="6"/><text x="0" y="0">${esc(lbl)}</text></g>` : ""}`;
+      }).join("");
+
+      const nodesMarkup = boardGraph.nodes.map((n, idx) => {
+        const { key } = registerCard(`bnode:${n.id}`, n.cardKind, n.cardData, idx);
+        n.regKey = key;
+        return `
+          <button type="button" class="b-node ${n.kind === "bet" ? "is-bet" : ""}" data-bnode="${esc(n.id)}" data-breg="${esc(key)}" style="left:${n.x}px;top:${n.y}px;--nc:${n.color};--tilt:${n.tilt}deg;">
+            <div class="b-node-meta">
+              <span>${esc(n.kindLabel || n.theme)}</span>
+              <span>${esc(n.theme !== n.kindLabel ? n.theme : "")}</span>
+            </div>
+            <div class="b-node-title">${esc(n.label)}</div>
+            ${n.sub ? `<div class="b-node-sub">${esc(n.sub)}</div>` : ""}
+          </button>`;
+      }).join("");
+
+      const filters = [
+        ["ALL", "Вся паутина"],
+        ["GEO", "Мир/Конфликты"],
+        ["TECH", "Тех/ИИ/Экон"],
+        ["SCI", "Наука"],
+        ["BETS", "Только ставки"]
+      ];
+
+      return `
+        <div class="chips">${filters.map(([k, lbl]) => `<button class="chip ${boardFilter === k ? "active" : ""}" data-bfilter="${k}">${lbl}</button>`).join("")}</div>
+        <div id="boardCard" class="board-card ${boardFullscreen ? "is-fullscreen" : ""}">
+          <div class="map-head">
+            <div class="map-title"><span class="map-live" style="background:var(--warn);box-shadow:0 0 8px var(--warn);"></span>Доска связей (${boardGraph.nodes.length})</div>
+            <div class="map-head-btns">
+              <button type="button" id="boardFsBtn" class="map-toggle-btn">${boardFullscreen ? "Закрыть ✕" : "⤢ На экран"}</button>
+            </div>
+          </div>
+          <div id="boardStage" class="board-stage">
+            <div id="boardCanvas" class="board-canvas" style="width:${boardGraph.w}px;height:${boardGraph.h}px;">
+              <svg class="board-edges" width="${boardGraph.w}" height="${boardGraph.h}">${edgesMarkup}</svg>
+              <div class="board-nodes">${nodesMarkup}</div>
+            </div>
+            <span id="boardZoomBadge" class="map-zoom-badge">70%</span>
+            <div class="map-hud">
+              <button type="button" id="boardZoomIn" title="Приблизить">+</button>
+              <button type="button" id="boardZoomOut" title="Отдалить">−</button>
+              <button type="button" id="boardFitBtn" title="Вся доска">↺</button>
+            </div>
+          </div>
+          <div id="boardSelBar" class="board-sel-bar empty-sel">Тап по карточке подсветит её паутину связей · повторный тап откроет разбор</div>
+          <div class="board-legend">
+            <span><i style="background:#ff5d5d;"></i>Конфликт / пересечение</span>
+            <span><i style="background:#f59e0b;"></i>Реакция / экономика</span>
+            <span><i style="background:#2dd4bf;"></i>Технологии / наука</span>
+            <span><i style="border-top:2px dashed #38bdf8;height:0;"></i>Гипотеза / ставка</span>
+          </div>
+        </div>`;
+    }
+
+    function bindBoardInteractions() {
+      const stage = $("boardStage");
+      if (!stage) return;
+      requestAnimationFrame(() => fitBoardToView(false));
+
+      let mode = null;
+      let startX = 0, startY = 0;
+      let startCam = null;
+      let startDist = 0, startMid = null;
+      let totalMove = 0;
+      const dist2 = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+
+      stage.addEventListener("touchstart", e => {
+        if (boardAnimId) { cancelAnimationFrame(boardAnimId); boardAnimId = 0; }
+        totalMove = 0;
+        boardMoved = false;
+        if (e.touches.length === 1) {
+          mode = "pan";
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+          startCam = { ...boardCam };
+        } else if (e.touches.length === 2) {
+          e.preventDefault();
+          mode = "pinch";
+          const sr = stage.getBoundingClientRect();
+          startDist = Math.max(10, dist2(e.touches[0], e.touches[1]));
+          startMid = {
+            x: (e.touches[0].clientX + e.touches[1].clientX) / 2 - sr.left,
+            y: (e.touches[0].clientY + e.touches[1].clientY) / 2 - sr.top
+          };
+          startCam = { ...boardCam };
+        }
+      }, { passive: false });
+
+      stage.addEventListener("touchmove", e => {
+        if (!mode || !startCam) return;
+        e.preventDefault();
+        if (mode === "pan" && e.touches.length === 1) {
+          const dx = e.touches[0].clientX - startX;
+          const dy = e.touches[0].clientY - startY;
+          totalMove = Math.abs(dx) + Math.abs(dy);
+          if (totalMove > 7) boardMoved = true;
+          boardCam = { s: startCam.s, tx: startCam.tx + dx, ty: startCam.ty + dy };
+          applyBoardCam();
+        } else if (mode === "pinch" && e.touches.length === 2) {
+          boardMoved = true;
+          const sr = stage.getBoundingClientRect();
+          const d = dist2(e.touches[0], e.touches[1]);
+          const mid = {
+            x: (e.touches[0].clientX + e.touches[1].clientX) / 2 - sr.left,
+            y: (e.touches[0].clientY + e.touches[1].clientY) / 2 - sr.top
+          };
+          const nextS = Math.max(0.32, Math.min(2.2, startCam.s * (d / startDist)));
+          const ratio = nextS / startCam.s;
+          boardCam = {
+            s: nextS,
+            tx: mid.x - (startMid.x - startCam.tx) * ratio,
+            ty: mid.y - (startMid.y - startCam.ty) * ratio
+          };
+          applyBoardCam();
+        }
+      }, { passive: false });
+
+      stage.addEventListener("touchend", e => {
+        if (e.touches.length === 1) {
+          mode = "pan";
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+          startCam = { ...boardCam };
+        } else if (e.touches.length === 0) {
+          mode = null;
+          setTimeout(() => { boardMoved = false; }, 60);
+        }
+      });
+
+      stage.addEventListener("mousedown", e => {
+        if (e.button !== 0 || e.target.closest(".map-hud")) return;
+        if (boardAnimId) { cancelAnimationFrame(boardAnimId); boardAnimId = 0; }
+        boardMoved = false;
+        activeDrag = {
+          type: "board",
+          startX: e.clientX,
+          startY: e.clientY,
+          startCam: { ...boardCam },
+          moved: 0
+        };
+      });
+
+      stage.addEventListener("wheel", e => {
+        e.preventDefault();
+        const sr = stage.getBoundingClientRect();
+        zoomBoardAround(e.deltaY < 0 ? 1.2 : 1 / 1.2, e.clientX - sr.left, e.clientY - sr.top);
+      }, { passive: false });
+
+      $("boardZoomIn")?.addEventListener("click", e => { e.stopPropagation(); vibe(6); zoomBoardAround(1.35); });
+      $("boardZoomOut")?.addEventListener("click", e => { e.stopPropagation(); vibe(6); zoomBoardAround(1 / 1.35); });
+      $("boardFitBtn")?.addEventListener("click", e => { e.stopPropagation(); vibe(7); fitBoardToView(true); });
+      $("boardFsBtn")?.addEventListener("click", e => {
+        e.stopPropagation();
+        vibe(9);
+        boardFullscreen = !boardFullscreen;
+        renderBody();
+      });
+    }
+
+    /* Global mouse drag handler (shared by map & board, registered once) */
+    window.addEventListener("mousemove", e => {
+      if (!activeDrag) return;
+      if (activeDrag.type === "map") {
+        const cur = svgCoords(activeDrag.svg, e.clientX, e.clientY);
+        const dx = cur.x - activeDrag.startPt.x;
+        const dy = cur.y - activeDrag.startPt.y;
+        activeDrag.moved += Math.abs(dx) + Math.abs(dy);
+        if (activeDrag.moved > 6) mapMoved = true;
+        mapCam = clampCam(activeDrag.startCam.s, activeDrag.startCam.tx + dx, activeDrag.startCam.ty + dy);
+        applyMapCam();
+      } else if (activeDrag.type === "board") {
+        const dx = e.clientX - activeDrag.startX;
+        const dy = e.clientY - activeDrag.startY;
+        activeDrag.moved = Math.abs(dx) + Math.abs(dy);
+        if (activeDrag.moved > 7) boardMoved = true;
+        boardCam = { s: activeDrag.startCam.s, tx: activeDrag.startCam.tx + dx, ty: activeDrag.startCam.ty + dy };
+        applyBoardCam();
+      }
+    });
+    window.addEventListener("mouseup", () => {
+      if (!activeDrag) return;
+      const t = activeDrag.type;
+      activeDrag = null;
+      setTimeout(() => {
+        if (t === "map") mapMoved = false;
+        if (t === "board") boardMoved = false;
+      }, 60);
+    });
+
+    /* === TECH / AI / ECONOMY AGGREGATOR === */
+    function buildTechEconFeed(data) {
+      const st = data?.structured || {};
+      if (st.tech_econ && Array.isArray(st.tech_econ.cards) && st.tech_econ.cards.length) {
+        return { cards: st.tech_econ.cards, intro: st.tech_econ.brief_intro || "ИИ, технологии, цифровое право и экономика", native: true };
+      }
+      const cards = [];
+      const seen = new Set();
+      const techRe = /(ии|ai|llm|нейросет|чип|gpu|nvidia|openai|anthropic|google|vpn|ркн|роскомнадз|шифрован|приватн|цензур|крипт|биткоин|экономик|рынок|нефт|газ|энерг|тариф|пошлин|санкц|инфляц|банк|технолог|квант|робот|аккумулятор|полупровод)/i;
+
+      for (const c of (st.geopolitics?.cards || [])) {
+        const cat = String(c.category || "").toUpperCase();
+        const hay = `${c.title} ${c.tldr} ${c.impact}`;
+        if (["ЦИФРА/ПРАВО", "ЭКОНОМИКА", "ТЕХНОЛОГИИ", "ИИ"].includes(cat) || techRe.test(hay)) {
+          const key = String(c.title).toLowerCase();
+          if (seen.has(key)) continue;
+          seen.add(key);
+          const subCat = /vpn|ркн|роскомнадз|шифрован|приватн|цензур|закон|право|регулир/i.test(hay)
+            ? "ЦИФРА/ПРАВО"
+            : (/ии|ai|llm|нейросет|чип|gpu|openai|anthropic/i.test(hay) ? "ИИ" : (cat === "ЭКОНОМИКА" || /нефт|рынок|тариф|инфляц|банк|эконом/i.test(hay) ? "ЭКОНОМИКА" : "ТЕХНОЛОГИИ"));
+          cards.push({ ...c, _srcKind: "geopolitics", _techCat: subCat });
+        }
+      }
+      for (const c of (st.science?.cards || [])) {
+        const hay = `${c.title} ${c.tldr} ${c.mechanism} ${c.field}`;
+        if (c.evidence === "МИССИЯ/ТЕХНОЛОГИЯ" || ["ХИМИЯ", "КОСМОС"].includes(String(c.field || "").toUpperCase()) || techRe.test(hay)) {
+          const key = String(c.title).toLowerCase();
+          if (seen.has(key)) continue;
+          seen.add(key);
+          cards.push({ ...c, _srcKind: "science", _techCat: /ии|ai|нейросет|алгоритм/i.test(hay) ? "ИИ" : "ТЕХНОЛОГИИ" });
+        }
+      }
+      return {
+        cards,
+        intro: "Мост между геополитикой и наукой: ИИ, цифровое право, рынки и технологии",
+        native: false
+      };
+    }
+
     /* === RENDERERS === */
     function registerCard(key, kind, data, idx) {
       const rkey = cardReadKey(kind, data);
@@ -1533,13 +2458,13 @@
       return { key, rkey };
     }
 
-    function renderRawList(items) {
+    function renderRawList(items, title = "Все сырые заголовки") {
       if (!Array.isArray(items) || !items.length) return "";
       const valid = items.filter(x => x.group !== "error" && x.title);
       const errs = items.filter(x => x.group === "error");
       return `
         <details class="raw-box">
-          <summary>Все сырые заголовки (${valid.length}${errs.length ? `, ошибок: ${errs.length}` : ""}) ▾</summary>
+          <summary>${esc(title)} (${valid.length}${errs.length ? `, ошибок: ${errs.length}` : ""}) ▾</summary>
           ${valid.map(x => `
             <a class="raw-item" href="${safeUrl(x.link)}" target="_blank" rel="noopener noreferrer">
               <div class="raw-src">${esc(x.source)}${x.group ? " · " + esc(x.group) : ""}</div>
@@ -1567,9 +2492,10 @@
       return `<div class="card md">${html}</div>`;
     }
 
-    function renderDeckView(allCards, kind, introText) {
+    function renderDeckView(allCards, kind, introText, filterBarHtml = "") {
       const mode = viewModes[kind] || "deck";
       const isGeo = kind === "geopolitics";
+      const isTech = kind === "tech_econ";
       const clashCount = isGeo ? allCards.filter(c => c.clash?.has_diff).length : 0;
       const cards = (isGeo && clashOnly) ? allCards.filter(c => c.clash?.has_diff) : allCards;
       currentDeckCards = cards;
@@ -1578,6 +2504,7 @@
       const unreadCount = cards.filter(c => !readSet.has(cardReadKey(kind, c))).length;
 
       let html = introText ? `<div class="subbar"><div class="intro-line">${esc(introText)}</div></div>` : "";
+      html += filterBarHtml;
       html += `<div class="controls-row">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           ${isGeo ? `<button type="button" id="clashToggleBtn" class="clash-toggle ${clashOnly ? "active" : ""}"><span class="dot"></span>Расхождения (${clashCount})</button>` : ""}
@@ -1590,7 +2517,7 @@
       </div>`;
 
       if (!cards.length) {
-        return html + `<div class="card"><p class="empty">${clashOnly ? "В этом выпуске нет явных расхождений между источниками." : "Карточек пока нет."}</p></div>`;
+        return html + `<div class="card"><p class="empty">${clashOnly ? "В этом выпуске нет явных расхождений между источниками." : "По выбранному фильтру карточек пока нет."}</p></div>`;
       }
 
       if (isGeo) html += renderWorldMap(cards);
@@ -1604,13 +2531,14 @@
           <button class="deck-nav-btn deck-next" id="deckNext" aria-label="Вперёд">›</button>
           <div class="deck" id="deck">
             ${cards.map((c, i) => {
-              const { key, rkey } = registerCard(`${kind}:${i}`, kind, c, i);
+              const effKind = c._srcKind || kind;
+              const { key, rkey } = registerCard(`${kind}:${i}`, effKind, c, i);
               const img = safeImg(c.image_data);
-              const isClash = isGeo && c.clash?.has_diff;
+              const isClash = (isGeo || effKind === "geopolitics") && c.clash?.has_diff;
               const isRead = readSet.has(rkey);
-              const topBadge = isGeo ? badge(c.category) : badge(c.field);
-              const stBadge = isGeo && c.status ? badge(c.status) : "";
-              const subBadge = isGeo ? badge(c.confidence) : badge(c.evidence);
+              const topBadge = isTech ? badge(c._techCat || c.category || c.field) : (isGeo ? badge(c.category) : badge(c.field));
+              const stBadge = c.status ? badge(c.status) : "";
+              const subBadge = c.confidence ? badge(c.confidence) : badge(c.evidence);
               return `
                 <article class="slide ${i === activeSlideIdx ? "is-active" : ""} ${isClash ? "has-clash" : ""} ${isRead ? "is-read" : ""}" data-card="${key}" data-rkey="${esc(rkey)}">
                   <div class="slide-bg">
@@ -1638,21 +2566,22 @@
             }).join("")}
           </div>
         </div>
-        <div class="deck-hint">Зумь карту пальцами или жми ⌖ · тап по слайду открывает разбор</div>`;
+        <div class="deck-hint">${isGeo ? "Зумь карту пальцами или жми ⌖ · " : ""}Тап по слайду открывает разбор</div>`;
       } else {
         html += cards.map((c, i) => {
-          const { key, rkey } = registerCard(`${kind}:${i}`, kind, c, i);
+          const effKind = c._srcKind || kind;
+          const { key, rkey } = registerCard(`${kind}:${i}`, effKind, c, i);
           const img = safeImg(c.image_data);
-          const isClash = isGeo && c.clash?.has_diff;
+          const isClash = (isGeo || effKind === "geopolitics") && c.clash?.has_diff;
           const isRead = readSet.has(rkey);
-          const stripe = kind === "science" ? "var(--teal)" : (isClash ? "var(--red)" : "var(--accent)");
+          const stripe = isTech ? "var(--cyan)" : (kind === "science" ? "var(--teal)" : (isClash ? "var(--red)" : "var(--accent)"));
           return `
-            <article class="ecard ${isClash ? "has-clash" : ""} ${isRead ? "is-read" : ""}" style="--stripe:${stripe};animation-delay:${i * 40}ms;" data-card="${key}" data-rkey="${esc(rkey)}">
+            <article class="ecard ${isClash ? "has-clash" : ""} ${isRead ? "is-read" : ""}" style="--stripe:${stripe};animation-delay:${i * 35}ms;" data-card="${key}" data-rkey="${esc(rkey)}">
               ${img ? `<div class="ecard-thumb"><img src="${img}" alt="" loading="lazy"></div>` : ""}
               <div class="ecard-body">
                 <div class="ecard-meta">
-                  ${isGeo ? badge(c.category) : badge(c.field)}
-                  ${isGeo && c.status ? badge(c.status) : ""}
+                  ${isTech ? badge(c._techCat || c.category || c.field) : (isGeo ? badge(c.category) : badge(c.field))}
+                  ${c.status ? badge(c.status) : ""}
                   ${isClash ? badge("РАСХОЖДЕНИЕ", "b-red") : ""}
                   <span class="read-check">✓</span>
                   ${impDots(c.importance)}
@@ -1666,12 +2595,107 @@
       return html;
     }
 
+    function collectCustomRadarHits() {
+      const tags = customRadarTags.map(t => t.trim().toLowerCase()).filter(Boolean);
+      if (!tags.length || !payload) return { cards: [], raw: [] };
+      const st = payload.structured || {};
+      const tabs = payload.tabs || {};
+      const cards = [];
+      const seen = new Set();
+
+      const findMatch = txt => {
+        const low = String(txt || "").toLowerCase();
+        return tags.find(t => low.includes(t)) || "";
+      };
+
+      const scan = (arr, kind, label, stripe) => {
+        (arr || []).forEach((c, i) => {
+          const hit = findMatch(JSON.stringify(c));
+          if (!hit) return;
+          const k = `${kind}:${c.title}`;
+          if (seen.has(k)) return;
+          seen.add(k);
+          cards.push({ kind, label, stripe, hit, c, i });
+        });
+      };
+      scan(st.universities_exit?.cards, "uni", "ВУЗЫ", "var(--violet)");
+      scan(st.geopolitics?.cards, "geopolitics", "МИР", "var(--accent)");
+      scan(st.tech_econ?.cards, "tech_econ", "ТЕХ/ИИ", "var(--cyan)");
+      scan(st.science?.cards, "science", "НАУКА", "var(--teal)");
+
+      const raw = [];
+      for (const sec of ["universities_exit", "geopolitics", "science"]) {
+        for (const it of (tabs[sec] || [])) {
+          if (it.group === "error") continue;
+          const hit = findMatch(`${it.source} ${it.title} ${it.summary}`);
+          if (hit) raw.push({ ...it, _hit: hit });
+        }
+      }
+      return { cards, raw };
+    }
+
     function renderUniTab(uni, tabs) {
       const checks = Array.isArray(tabs.page_checks) ? tabs.page_checks : [];
       const changedCount = checks.filter(p => String(p.status || "").includes("ИЗМЕНЕНИЯ")).length;
       const errCount = checks.filter(p => String(p.status || "").includes("Ошибка")).length;
+      const myHits = collectCustomRadarHits();
 
-      let html = "";
+      let html = `
+        <div class="controls-row" style="margin-bottom:8px;">
+          <div style="font-size:12px;color:var(--muted);">Персональный радар + мониторинг вузов</div>
+          <button type="button" id="radarEditToggle" class="map-toggle-btn">${radarEditorOpen ? "Скрыть темы" : `⚙ Мои темы (${customRadarTags.length})`}</button>
+        </div>`;
+
+      if (radarEditorOpen) {
+        html += `
+          <div class="radar-editor">
+            <div style="font-size:10.5px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;color:#cbb6ff;margin-bottom:7px;">Отслеживаемые слова и темы (по всем вкладкам)</div>
+            <div class="radar-tags">
+              ${customRadarTags.map((t, i) => `<span class="rtag">${esc(t)}<button type="button" data-del-rtag="${i}" aria-label="Удалить">×</button></span>`).join("")}
+            </div>
+            <div class="radar-add-row">
+              <input id="radarTagInput" type="text" placeholder="Добавить тему (например: ETH, биотех, санкции…)">
+              <button type="button" id="radarTagAddBtn">Добавить</button>
+            </div>
+          </div>`;
+      }
+
+      const filters = [
+        ["ALL", "Все вузы"],
+        ["MY_RADAR", `Мой радар (${myHits.cards.length})`],
+        ["PRIORITY", "МГУ/СПбГУ/ВГУ/РХТУ"],
+        ["САНКЦИИ", "Санкции"],
+        ["ВУЗЫ МИРА", "Мир"],
+        ["ВЫЕЗД И ВИЗЫ", "Визы"]
+      ];
+      html += `<div class="chips">${filters.map(([k, lbl]) => `<button class="chip ${uniFilter === k ? "active" : ""}" data-ufilter="${k}">${lbl}</button>`).join("")}</div>`;
+
+      if (uniFilter === "MY_RADAR") {
+        if (!myHits.cards.length && !myHits.raw.length) {
+          return html + `<div class="card"><p class="empty">По твоим темам (${esc(customRadarTags.join(", "))}) в этом выпуске совпадений нет.</p></div>`;
+        }
+        html += myHits.cards.map((h, idx) => {
+          const { key, rkey } = registerCard(`myradar:${idx}`, h.kind, h.c, h.i);
+          return `
+            <article class="ecard ${readSet.has(rkey) ? "is-read" : ""}" style="--stripe:${h.stripe};animation-delay:${idx * 35}ms;" data-card="${key}" data-rkey="${esc(rkey)}">
+              <div class="ecard-body">
+                <div class="ecard-meta">
+                  <span class="badge b-violet">#${esc(h.hit)}</span>
+                  <span class="badge b-muted">${h.label}</span>
+                  ${h.c.status ? badge(h.c.status) : ""}
+                  <span class="read-check">✓</span>
+                </div>
+                <h3 class="ecard-title">${richText(h.c.title)}</h3>
+                <p class="ecard-tldr">${richText(h.c.tldr || "")}</p>
+              </div>
+            </article>`;
+        }).join("");
+        if (myHits.raw.length) {
+          html += renderRawList(myHits.raw, "Совпадения в сырых заголовках");
+        }
+        return html;
+      }
+
       if (uni && Array.isArray(uni.deadlines) && uni.deadlines.length) {
         html += `<div class="deadline-box">
           <div style="font-size:10.5px;font-weight:850;letter-spacing:.07em;text-transform:uppercase;color:#cbb6ff;margin-bottom:4px;">Сроки и сигналы</div>
@@ -1701,15 +2725,6 @@
       if (!uni || !Array.isArray(uni.cards)) {
         return html + renderFallbackMarkdown(payload.ai_digests?.universities_exit);
       }
-
-      const filters = [
-        ["ALL", "Все"],
-        ["PRIORITY", "МГУ/СПбГУ/ВГУ/РХТУ"],
-        ["САНКЦИИ", "Санкции"],
-        ["ВУЗЫ МИРА", "Мир"],
-        ["ВЫЕЗД И ВИЗЫ", "Визы"]
-      ];
-      html += `<div class="chips">${filters.map(([k, lbl]) => `<button class="chip ${uniFilter === k ? "active" : ""}" data-ufilter="${k}">${lbl}</button>`).join("")}</div>`;
 
       const filtered = uni.cards.filter(c => {
         if (uniFilter === "ALL") return true;
@@ -1789,11 +2804,12 @@
 
     function renderWeeklyTab(wk, tabs) {
       const days = tabs.weekly_days_collected ?? "—";
-      if (!wk || (!Array.isArray(wk.chains) && !Array.isArray(wk.shifts))) {
+      if (!wk || (!Array.isArray(wk.chains) && !Array.isArray(wk.shifts) && !wk.board)) {
         return `<div class="status-banner">Окно накопления: <strong>${esc(days)} / 7 дн.</strong></div>` +
           renderFallbackMarkdown(payload.ai_digests?.weekly);
       }
 
+      const mode = viewModes.weekly || "board";
       let html = `
         <div class="week-head">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
@@ -1801,7 +2817,20 @@
             <span style="font-size:11.5px;color:var(--muted);font-weight:700;">Окно: ${esc(days)} / 7 дн.</span>
           </div>
           <h2>${richText(wk.headline || "Главные причинно-следственные цепочки")}</h2>
+        </div>
+        <div class="controls-row">
+          <span style="font-size:12px;color:var(--muted);">Режим графа последствий</span>
+          <div class="seg">
+            <button data-mode="board" class="${mode === "board" ? "active" : ""}">Доска</button>
+            <button data-mode="list" class="${mode === "list" ? "active" : ""}">Цепочки</button>
+          </div>
         </div>`;
+
+      if (mode === "board") {
+        html += renderDetectiveBoard(wk);
+        html += renderPredictionsBoard(wk.predictions_board);
+        return html;
+      }
 
       html += renderPredictionsBoard(wk.predictions_board);
 
@@ -1870,6 +2899,11 @@
           cardHits.push({ kind: "geopolitics", label: "МИР", stripe: c.clash?.has_diff ? "var(--red)" : "var(--accent)", c, i });
         }
       });
+      (st.tech_econ?.cards || []).forEach((c, i) => {
+        if (matchObj(c, ["title", "tldr", "category", "facts", "impact", "mechanism", "so_what"])) {
+          cardHits.push({ kind: "tech_econ", label: "ТЕХ/ИИ", stripe: "var(--cyan)", c, i });
+        }
+      });
       (st.science?.cards || []).forEach((c, i) => {
         if (matchObj(c, ["title", "tldr", "field", "mechanism", "so_what"])) {
           cardHits.push({ kind: "science", label: "НАУКА", stripe: "var(--teal)", c, i });
@@ -1877,13 +2911,24 @@
       });
       (st.universities_exit?.cards || []).forEach((c, i) => {
         if (matchObj(c, ["title", "tldr", "details", "action", "section", "tag", "uni_focus"])) {
-          cardHits.push({ kind: "uni", label: "ВУЗЫ", stripe: "var(--violet)", c, i });
+          cardHits.push({ kind: "uni", label: "РАДАР", stripe: "var(--violet)", c, i });
         }
       });
       (st.weekly?.shifts || []).forEach((c, i) => {
         if (matchObj(c, ["title", "changed", "outlook"])) {
-          cardHits.push({ kind: "shift", label: "НЕДЕЛЯ", stripe: "var(--warn)", c: { ...c, tldr: c.changed }, i });
+          cardHits.push({ kind: "shift", label: "СЕТКА", stripe: "var(--warn)", c: { ...c, tldr: c.changed }, i });
         }
+      });
+      (st.weekly?.chains || []).forEach((ch, ci) => {
+        (ch.nodes || []).forEach((n, ni) => {
+          if (matchObj(n, ["label", "detail"])) {
+            cardHits.push({
+              kind: "node", label: "СВЯЗЬ", stripe: "var(--warn)",
+              c: { ...n, title: n.label, tldr: n.detail, chainTitle: ch.title, theme: ch.theme, horizon: ch.horizon },
+              i: ci * 10 + ni
+            });
+          }
+        });
       });
 
       const rawHits = [];
@@ -1937,7 +2982,7 @@
       return html;
     }
 
-    /* === SVG GRAPH EDGES & DECK CONTROLS === */
+    /* === CLASSIC SVG CHAIN EDGES & DECK CONTROLS === */
     function drawChainEdges() {
       document.querySelectorAll(".chain-card").forEach(card => {
         const body = card.querySelector(".chain-body");
@@ -2036,6 +3081,7 @@
       currentDeckCards = [];
       if (graphObserver) { graphObserver.disconnect(); graphObserver = null; }
       if (activeTab !== "geopolitics") mapFullscreen = false;
+      if (activeTab !== "weekly") boardFullscreen = false;
 
       if (!payload) {
         $("tabBody").innerHTML = `<p class="empty">Нет загруженных данных.</p>`;
@@ -2054,22 +3100,61 @@
       if (activeTab === "geopolitics") {
         const g = st.geopolitics;
         if (g && Array.isArray(g.cards) && g.cards.length) {
-          html += renderDeckView(g.cards, "geopolitics", g.brief_intro);
+          const gFilters = [
+            ["ALL", "Все"],
+            ["КОНФЛИКТ", "Конфликты"],
+            ["ГЕОПОЛИТИКА", "Геополитика"],
+            ["ЦИФРА/ПРАВО", "Цифра/Право"],
+            ["ЭКОНОМИКА", "Экономика"],
+            ["ТЕХНОЛОГИИ", "Технологии"]
+          ];
+          const bar = `<div class="chips">${gFilters.map(([k, lbl]) => `<button class="chip ${geoFilter === k ? "active" : ""}" data-gfilter="${k}">${lbl}</button>`).join("")}</div>`;
+          const filtered = geoFilter === "ALL" ? g.cards : g.cards.filter(c => String(c.category || "").toUpperCase().includes(geoFilter));
+          html += renderDeckView(filtered, "geopolitics", g.brief_intro, bar);
         } else {
           html += renderFallbackMarkdown(payload.ai_digests?.geopolitics);
         }
         html += renderRawList(tabs.geopolitics);
+      } else if (activeTab === "tech_econ") {
+        const te = buildTechEconFeed(payload);
+        const tFilters = [
+          ["ALL", "Все"],
+          ["ИИ", "ИИ и модели"],
+          ["ТЕХНОЛОГИИ", "Технологии"],
+          ["ЦИФРА/ПРАВО", "Цифра/VPN/Право"],
+          ["ЭКОНОМИКА", "Экономика"]
+        ];
+        const bar = `<div class="chips">${tFilters.map(([k, lbl]) => `<button class="chip ${techFilter === k ? "active" : ""}" data-tfilter="${k}">${lbl}</button>`).join("")}</div>`;
+        const filtered = techFilter === "ALL" ? te.cards : te.cards.filter(c => String(c._techCat || c.category || "").toUpperCase().includes(techFilter));
+        html += renderDeckView(filtered, "tech_econ", te.intro, bar);
+        const techRaw = [
+          ...(tabs.tech_econ || []),
+          ...(tabs.geopolitics || []).filter(x => x.group === "digital_law"),
+          ...(tabs.science || []).filter(x => ["chemistry", "spaceflight", "biotech"].includes(x.group))
+        ];
+        html += renderRawList(techRaw, "Сырые заголовки: ИИ, цифра и технологии");
       } else if (activeTab === "science") {
         const s = st.science;
         if (s && Array.isArray(s.cards) && s.cards.length) {
-          html += renderDeckView(s.cards, "science", `${s.cards.length} отобранных исследований без шума`);
+          const sFilters = [
+            ["ALL", "Все"],
+            ["БИОТЕХ", "Биотех"],
+            ["ГЕНЕТИКА", "Генетика"],
+            ["ХИМИЯ", "Химия"],
+            ["КОСМОС", "Космос"],
+            ["ОКЕАНОЛОГИЯ", "Океан"],
+            ["ПСИХОЛОГИЯ", "Психология"]
+          ];
+          const bar = `<div class="chips">${sFilters.map(([k, lbl]) => `<button class="chip ${sciFilter === k ? "active" : ""}" data-sfilter="${k}">${lbl}</button>`).join("")}</div>`;
+          const filtered = sciFilter === "ALL" ? s.cards : s.cards.filter(c => String(c.field || "").toUpperCase().includes(sciFilter));
+          html += renderDeckView(filtered, "science", `${s.cards.length} отобранных исследований без шума`, bar);
         } else {
           html += renderFallbackMarkdown(payload.ai_digests?.science);
         }
         html += renderRawList(tabs.science);
       } else if (activeTab === "universities_exit") {
         html += renderUniTab(st.universities_exit, tabs);
-        html += renderRawList(tabs.universities_exit);
+        if (uniFilter !== "MY_RADAR") html += renderRawList(tabs.universities_exit);
       } else if (activeTab === "weekly") {
         html += renderWeeklyTab(st.weekly, tabs);
       }
@@ -2085,37 +3170,66 @@
         });
       });
 
-      const clashBtn = $("clashToggleBtn");
-      if (clashBtn) {
-        clashBtn.addEventListener("click", () => {
-          vibe(10);
-          clashOnly = !clashOnly;
-          activeSlideIdx = 0;
-          mapCam = { s: 1, tx: 0, ty: 0 };
-          renderBody();
-        });
-      }
+      $("clashToggleBtn")?.addEventListener("click", () => {
+        vibe(10);
+        clashOnly = !clashOnly;
+        activeSlideIdx = 0;
+        mapCam = { s: 1, tx: 0, ty: 0 };
+        renderBody();
+      });
 
-      const mapBtn = $("mapToggleBtn");
-      if (mapBtn) {
-        mapBtn.addEventListener("click", () => {
-          mapExpanded = !mapExpanded;
-          try { localStorage.setItem(MAP_OPEN_KEY, mapExpanded ? "1" : "0"); } catch {}
-          $("mapSvgWrap")?.classList.toggle("hidden", !mapExpanded);
-          mapBtn.textContent = mapExpanded ? "Скрыть" : "Показать";
-        });
-      }
+      $("mapToggleBtn")?.addEventListener("click", () => {
+        mapExpanded = !mapExpanded;
+        try { localStorage.setItem(MAP_OPEN_KEY, mapExpanded ? "1" : "0"); } catch {}
+        $("mapSvgWrap")?.classList.toggle("hidden", !mapExpanded);
+        $("mapToggleBtn").textContent = mapExpanded ? "Скрыть" : "Показать";
+      });
 
+      document.querySelectorAll(".chip[data-gfilter]").forEach(btn => {
+        btn.addEventListener("click", () => { vibe(7); geoFilter = btn.dataset.gfilter; activeSlideIdx = 0; renderBody(); });
+      });
+      document.querySelectorAll(".chip[data-tfilter]").forEach(btn => {
+        btn.addEventListener("click", () => { vibe(7); techFilter = btn.dataset.tfilter; activeSlideIdx = 0; renderBody(); });
+      });
+      document.querySelectorAll(".chip[data-sfilter]").forEach(btn => {
+        btn.addEventListener("click", () => { vibe(7); sciFilter = btn.dataset.sfilter; activeSlideIdx = 0; renderBody(); });
+      });
       document.querySelectorAll(".chip[data-ufilter]").forEach(btn => {
+        btn.addEventListener("click", () => { vibe(7); uniFilter = btn.dataset.ufilter; renderBody(); });
+      });
+      document.querySelectorAll(".chip[data-bfilter]").forEach(btn => {
+        btn.addEventListener("click", () => { vibe(7); boardFilter = btn.dataset.bfilter; renderBody(); });
+      });
+
+      $("radarEditToggle")?.addEventListener("click", () => {
+        radarEditorOpen = !radarEditorOpen;
+        renderBody();
+      });
+      document.querySelectorAll("[data-del-rtag]").forEach(btn => {
         btn.addEventListener("click", () => {
-          vibe(8);
-          uniFilter = btn.dataset.ufilter;
+          const i = Number(btn.dataset.delRtag);
+          customRadarTags.splice(i, 1);
+          saveRadarTags();
           renderBody();
         });
       });
+      const addRadarTag = () => {
+        const inp = $("radarTagInput");
+        const val = String(inp?.value || "").trim();
+        if (!val) return;
+        if (!customRadarTags.some(t => t.toLowerCase() === val.toLowerCase())) {
+          customRadarTags.push(val.slice(0, 32));
+          saveRadarTags();
+        }
+        renderBody();
+      };
+      $("radarTagAddBtn")?.addEventListener("click", addRadarTag);
+      $("radarTagInput")?.addEventListener("keydown", e => { if (e.key === "Enter") addRadarTag(); });
 
       bindDeckControls();
       bindMapInteractions();
+      bindBoardInteractions();
+
       if (activeTab === "geopolitics" && currentDeckCards.length) {
         syncMapHighlight(activeSlideIdx);
       }
@@ -2130,6 +3244,22 @@
     }
 
     /* === BOTTOM SHEET & GLOSSARY === */
+    function renderChronicleBlock(kind, data) {
+      const items = findStoryChronicle(kind, data);
+      if (!items.length) return "";
+      return `
+        <div class="blk" style="--blk-c:var(--accent);">
+          <div class="blk-title">Хроника сюжета</div>
+          <div class="timeline-list">
+            ${items.map(it => `
+              <div class="tl-item">
+                <div class="tl-date">${esc(it.when)}${it.status ? " · " + esc(it.status) : ""}</div>
+                <div class="tl-text">${richText(it.text)}</div>
+              </div>`).join("")}
+          </div>
+        </div>`;
+    }
+
     function openSheet(entry) {
       vibe(10);
       if (entry.rkey) markRead(entry.rkey);
@@ -2138,13 +3268,13 @@
       let hero = "";
       if (img) {
         hero = `<div class="sheet-hero"><img src="${img}" alt="">${data.image_credit ? `<span class="sheet-credit">${esc(data.image_credit)}</span>` : ""}</div>`;
-      } else if (kind === "geopolitics" || kind === "science") {
+      } else if (kind === "geopolitics" || kind === "science" || kind === "tech_econ") {
         hero = `<div class="sheet-hero" style="height:115px;">${coverArtHtml(idx || 0)}</div>`;
       }
 
       let body = hero;
-      if (kind === "geopolitics") {
-        body += `<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">${badge(data.category)}${data.status ? badge(data.status) : ""}${badge(data.confidence)}${data.region ? `<span class="badge b-muted">${esc(data.region)}</span>` : ""}${impDots(data.importance)}</div>`;
+      if (kind === "geopolitics" || kind === "tech_econ") {
+        body += `<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">${badge(data._techCat || data.category || data.field)}${data.status ? badge(data.status) : ""}${data.confidence ? badge(data.confidence) : ""}${data.region ? `<span class="badge b-muted">${esc(data.region)}</span>` : ""}${impDots(data.importance)}</div>`;
         body += `<h2 class="sheet-title">${richText(data.title)}</h2>`;
         body += `<p class="sheet-tldr">${richText(data.tldr)}</p>`;
         if (data.delta) {
@@ -2153,6 +3283,9 @@
         if (Array.isArray(data.facts) && data.facts.length) {
           body += `<div class="blk" style="--blk-c:var(--accent);"><div class="blk-title">Сухие факты</div><ul>${data.facts.map(f => `<li>${richText(f)}</li>`).join("")}</ul></div>`;
         }
+        if (data.mechanism) {
+          body += `<div class="blk" style="--blk-c:var(--teal);"><div class="blk-title">Как это работает</div><p>${richText(data.mechanism)}</p></div>`;
+        }
         if (data.clash && data.clash.has_diff) {
           body += `<div class="blk clash">
             <div class="blk-title">Столкновение версий</div>
@@ -2160,31 +3293,39 @@
             ${(data.clash.sides || []).map(s => `<div class="side-row"><div class="side-actor">${esc(s.actor)}</div><div class="side-claim">${richText(s.claim)}</div></div>`).join("")}
           </div>`;
         }
-        if (data.impact) {
-          body += `<div class="blk" style="--blk-c:var(--warn);"><div class="blk-title">Кому выгодно / для кого риск</div><p>${richText(data.impact)}</p></div>`;
+        if (data.impact || data.so_what) {
+          body += `<div class="blk" style="--blk-c:var(--warn);"><div class="blk-title">Эффект / риск / ограничения</div><p>${richText(data.impact || data.so_what)}</p></div>`;
         }
+        body += renderChronicleBlock(kind, data);
       } else if (kind === "science") {
         body += `<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">${badge(data.field)}${badge(data.evidence)}${impDots(data.importance)}</div>`;
         body += `<h2 class="sheet-title">${richText(data.title)}</h2>`;
         body += `<p class="sheet-tldr">${richText(data.tldr)}</p>`;
         if (data.mechanism) body += `<div class="blk" style="--blk-c:var(--teal);"><div class="blk-title">Как это работает</div><p>${richText(data.mechanism)}</p></div>`;
         if (data.so_what) body += `<div class="blk" style="--blk-c:var(--warn);"><div class="blk-title">Практика и ограничения</div><p>${richText(data.so_what)}</p></div>`;
+        body += renderChronicleBlock("science", data);
       } else if (kind === "uni") {
         body += `<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">${badge(data.tag)}${badge(data.section, "b-muted")}${impDots(data.importance)}</div>`;
         body += `<h2 class="sheet-title">${richText(data.title)}</h2>`;
         body += `<p class="sheet-tldr">${richText(data.tldr)}</p>`;
         if (data.details) body += `<div class="blk" style="--blk-c:var(--violet);"><div class="blk-title">Подробности</div><p>${richText(data.details)}</p></div>`;
         if (data.action) body += `<div class="blk" style="--blk-c:var(--ok);"><div class="blk-title">Что проверить / сделать</div><p>${richText(data.action)}</p></div>`;
+        body += renderChronicleBlock("uni", data);
       } else if (kind === "node") {
         body += `<div style="display:flex;gap:5px;flex-wrap:wrap;">${badge(data.theme || "СВЯЗЬ")}${data.horizon ? `<span class="badge b-muted">${esc(data.horizon)}</span>` : ""}</div>`;
-        body += `<h2 class="sheet-title">${richText(data.label)}</h2>`;
-        body += `<p class="sheet-tldr" style="color:var(--muted);font-size:13px;">Цепочка: ${esc(data.chainTitle || "")}</p>`;
-        body += `<div class="blk" style="--blk-c:var(--warn);"><div class="blk-title">Почему это важно</div><p>${richText(data.detail || "")}</p></div>`;
+        body += `<h2 class="sheet-title">${richText(data.label || data.title)}</h2>`;
+        if (data.chainTitle) body += `<p class="sheet-tldr" style="color:var(--muted);font-size:13px;">Цепочка: ${esc(data.chainTitle)}</p>`;
+        body += `<div class="blk" style="--blk-c:var(--warn);"><div class="blk-title">Почему это важно</div><p>${richText(data.detail || data.summary || "")}</p></div>`;
       } else if (kind === "shift") {
         body += `<div>${impDots(data.importance)}</div>`;
         body += `<h2 class="sheet-title">${richText(data.title)}</h2>`;
         body += `<div class="blk" style="--blk-c:var(--accent);"><div class="blk-title">Что поменялось</div><p>${richText(data.changed || "")}</p></div>`;
         if (data.outlook) body += `<div class="blk" style="--blk-c:var(--warn);"><div class="blk-title">Горизонт месяцев</div><p>${richText(data.outlook)}</p></div>`;
+      } else if (kind === "bet") {
+        body += `<div style="display:flex;gap:5px;flex-wrap:wrap;">${badge(data.status || "АКТИВЕН")}${data.horizon ? `<span class="badge b-muted">${esc(data.horizon)}</span>` : ""}${data.created ? `<span class="badge b-muted">${esc(data.created)}</span>` : ""}</div>`;
+        body += `<h2 class="sheet-title">${richText(data.claim)}</h2>`;
+        if (data.criteria) body += `<div class="blk" style="--blk-c:var(--cyan);"><div class="blk-title">Критерий проверки</div><p>${richText(data.criteria)}</p></div>`;
+        if (data.verdict) body += `<div class="blk" style="--blk-c:var(--ok);"><div class="blk-title">Вердикт</div><p>${richText(data.verdict)}</p></div>`;
       }
 
       body += renderSources(data.sources);
@@ -2234,7 +3375,7 @@
       else $("sheet").style.transform = "";
     });
 
-    /* Global delegated taps (terms, map pins, countries, cards) */
+    /* Global delegated taps (terms, board nodes, map pins, countries, cards) */
     document.addEventListener("click", e => {
       const termBtn = e.target.closest("button.term");
       if (termBtn) {
@@ -2243,6 +3384,34 @@
         return;
       }
       if (!e.target.closest("#glossPop")) closeGlossary();
+
+      const boardOpen = e.target.closest("#boardOpenBtn");
+      if (boardOpen) {
+        e.stopPropagation();
+        const k = boardOpen.dataset.bopen;
+        if (k && cardRegistry.has(k)) openSheet(cardRegistry.get(k));
+        return;
+      }
+
+      const bNode = e.target.closest(".b-node");
+      if (bNode) {
+        if (boardMoved) return;
+        e.stopPropagation();
+        const nid = bNode.dataset.bnode;
+        const regKey = bNode.dataset.breg;
+        if (boardSelectedId === nid && regKey && cardRegistry.has(regKey)) {
+          openSheet(cardRegistry.get(regKey));
+        } else {
+          vibe(9);
+          updateBoardSelection(nid);
+        }
+        return;
+      }
+
+      if (e.target.closest("#boardStage") && !e.target.closest(".map-hud")) {
+        if (!boardMoved && boardSelectedId) updateBoardSelection(null);
+        return;
+      }
 
       const mapPin = e.target.closest(".map-pin");
       if (mapPin) {
@@ -2274,7 +3443,7 @@
         return;
       }
 
-      if (e.target.closest("a, input, select, summary, .deck-nav-btn, .deck-bar, .mini-close, .chip, .seg button, #clashToggleBtn, #mapToggleBtn, #mapFsBtn, #mapFsOpenBtn, .map-hud")) return;
+      if (e.target.closest("a, input, select, summary, .deck-nav-btn, .deck-bar, .mini-close, .chip, .seg button, #clashToggleBtn, #mapToggleBtn, #mapFsBtn, #mapFsOpenBtn, #boardFsBtn, #radarEditToggle, #radarTagAddBtn, [data-del-rtag], .map-hud")) return;
       const cardEl = e.target.closest("[data-card]");
       if (cardEl && cardRegistry.has(cardEl.dataset.card)) {
         openSheet(cardRegistry.get(cardEl.dataset.card));
@@ -2286,6 +3455,7 @@
         closeGlossary();
         if ($("sheet").classList.contains("open")) closeSheet();
         else if (mapFullscreen) { mapFullscreen = false; renderBody(); }
+        else if (boardFullscreen) { boardFullscreen = false; renderBody(); }
       }
     });
     $("sheetBackdrop").addEventListener("click", closeSheet);
@@ -2321,6 +3491,7 @@
 
     async function saveLatestCache(data) {
       await idbSet("latest", data);
+      await recordChronicle(data);
       try { localStorage.removeItem(CACHE_KEY); } catch {}
     }
 
@@ -2517,7 +3688,7 @@
       localStorage.removeItem(CACHE_KEY);
       localStorage.removeItem(READ_KEY);
       await idbClear();
-      cfg = null; payload = null; currentKey = ""; pendingLatest = null;
+      cfg = null; payload = null; chronicleSnapshots = []; currentKey = ""; pendingLatest = null;
       dismissedKey = ""; lastArchiveListKey = ""; statusMsg = null; readSet = new Set();
       $("dateSelect").innerHTML = `<option value="latest">Свежий</option>`;
       $("settingsModal").classList.add("hidden");
@@ -2529,6 +3700,7 @@
       if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
       loadWorldMapAsset();
       loadReadSet();
+      loadRadarTags();
       try {
         const m = localStorage.getItem(MODE_KEY);
         if (m) viewModes = { ...viewModes, ...JSON.parse(m) };
@@ -2542,6 +3714,8 @@
       if (!cfg) return showSetup();
 
       showApp();
+      const ch = await idbGet("chronicle_v1");
+      if (Array.isArray(ch)) chronicleSnapshots = ch;
       let cached = await idbGet("latest");
       if (!cached) {
         try {
